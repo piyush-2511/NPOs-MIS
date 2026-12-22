@@ -21,11 +21,11 @@ select set_config('t.full', (select id::text from public.roles where full_access
 select set_config('t.fw', (select id::text from public.roles where key = 'field_worker' and organization_id = current_setting('t.d')::uuid), true);
 insert into public.roles (organization_id, name) values (current_setting('t.d')::uuid, 'Office');
 select set_config('t.office', (select id::text from public.roles where name = 'Office' and organization_id = current_setting('t.d')::uuid), true);
--- Office can manage users and has everything a field worker has, so it may change a field worker's access.
+-- Office can manage users and has everything a field worker has (Program, and photo upload in Marketing), so it may change a field worker's access.
 insert into public.role_permissions select current_setting('t.d')::uuid, current_setting('t.office')::uuid, p
   from (select 'admin.users' p union select permission from public.role_permissions where role_id = current_setting('t.fw')::uuid) x;
 insert into public.invitations (organization_id, email, role_id, modules, main_branch_id, token_hash) values
-  (current_setting('t.d')::uuid, 'office@d.example', current_setting('t.office')::uuid, array['admin', 'program'], current_setting('t.brh')::uuid, encode(sha256('d-office'), 'hex')),
+  (current_setting('t.d')::uuid, 'office@d.example', current_setting('t.office')::uuid, array['admin', 'program', 'marketing'], current_setting('t.brh')::uuid, encode(sha256('d-office'), 'hex')),
   (current_setting('t.d')::uuid, 'field@d.example', current_setting('t.fw')::uuid, array['program', 'finance'], current_setting('t.ho')::uuid, encode(sha256('d-field'), 'hex'));
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000d2"}';
 select public.accept_invitation('d-office');

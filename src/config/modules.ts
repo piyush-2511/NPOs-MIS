@@ -125,13 +125,17 @@ export const MODULES: ModuleDef[] = [
     ],
   },
   {
-    id: 'media',
-    labelKey: 'nav.media.title',
-    planFeature: 'module.media',
+    id: 'marketing',
+    labelKey: 'nav.marketing.title',
+    planFeature: 'module.marketing',
     pages: [
-      page('media.upload', '/media/upload', 'mvp', false, undefined, 'media.upload'),
-      page('media.gallery', '/media/gallery', 'mvp', false, undefined, 'media.view'),
-      page('media.storage', '/media/storage', 'v1'),
+      { ...page('marketing.dashboard', '/marketing', 'mvp', true, undefined, 'marketing.content.view'), exact: true },
+      page('marketing.upload', '/marketing/upload', 'mvp', true, undefined, 'marketing.photo.upload'),
+      page('marketing.review', '/marketing/review', 'mvp', true, undefined, 'marketing.photo.review'),
+      page('marketing.gallery', '/marketing/gallery', 'mvp', true, undefined, 'marketing.photo.view'),
+      page('marketing.calendar', '/marketing/calendar', 'mvp', true, undefined, 'marketing.content.view'),
+      page('marketing.stories', '/marketing/stories', 'mvp', true, undefined, 'marketing.content.view'),
+      page('marketing.storage', '/marketing/storage', 'mvp', true, undefined, 'marketing.storage'),
     ],
   },
   {

@@ -1255,6 +1255,190 @@ export type Database = {
           },
         ]
       }
+      content_post_photos: {
+        Row: {
+          organization_id: string
+          photo_id: string
+          post_id: string
+          sort: number
+        }
+        ComputedFields: never
+        Insert: {
+          organization_id: string
+          photo_id: string
+          post_id: string
+          sort?: number
+        }
+        Update: {
+          organization_id?: string
+          photo_id?: string
+          post_id?: string
+          sort?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_post_photos_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_post_photos_organization_id_photo_id_fkey"
+            columns: ["organization_id", "photo_id"]
+            isOneToOne: false
+            referencedRelation: "photos"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "content_post_photos_organization_id_post_id_fkey"
+            columns: ["organization_id", "post_id"]
+            isOneToOne: false
+            referencedRelation: "content_posts"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      content_posts: {
+        Row: {
+          assigned_to: string | null
+          brief: string | null
+          call_to_action: string | null
+          caption: string | null
+          created_at: string
+          created_by: string | null
+          day_name: string | null
+          format_id: string
+          goal_id: string | null
+          hashtags: string | null
+          id: string
+          link: string | null
+          organization_id: string
+          pillar_id: string | null
+          platform_id: string
+          program_id: string | null
+          publish_on: string | null
+          stage_id: string
+          status_id: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_to?: string | null
+          brief?: string | null
+          call_to_action?: string | null
+          caption?: string | null
+          created_at?: string
+          created_by?: string | null
+          day_name?: string | null
+          format_id: string
+          goal_id?: string | null
+          hashtags?: string | null
+          id?: string
+          link?: string | null
+          organization_id: string
+          pillar_id?: string | null
+          platform_id: string
+          program_id?: string | null
+          publish_on?: string | null
+          stage_id: string
+          status_id: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          assigned_to?: string | null
+          brief?: string | null
+          call_to_action?: string | null
+          caption?: string | null
+          created_at?: string
+          created_by?: string | null
+          day_name?: string | null
+          format_id?: string
+          goal_id?: string | null
+          hashtags?: string | null
+          id?: string
+          link?: string | null
+          organization_id?: string
+          pillar_id?: string | null
+          platform_id?: string
+          program_id?: string | null
+          publish_on?: string | null
+          stage_id?: string
+          status_id?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_posts_organization_id_assigned_to_fkey"
+            columns: ["organization_id", "assigned_to"]
+            isOneToOne: false
+            referencedRelation: "organization_members"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "content_posts_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_posts_organization_id_format_id_fkey"
+            columns: ["organization_id", "format_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "content_posts_organization_id_goal_id_fkey"
+            columns: ["organization_id", "goal_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "content_posts_organization_id_pillar_id_fkey"
+            columns: ["organization_id", "pillar_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "content_posts_organization_id_platform_id_fkey"
+            columns: ["organization_id", "platform_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "content_posts_organization_id_program_id_fkey"
+            columns: ["organization_id", "program_id"]
+            isOneToOne: false
+            referencedRelation: "programs"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "content_posts_organization_id_stage_id_fkey"
+            columns: ["organization_id", "stage_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "content_posts_organization_id_status_id_fkey"
+            columns: ["organization_id", "status_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
       departments: {
         Row: {
           active: boolean
@@ -2393,6 +2577,140 @@ export type Database = {
           },
           {
             foreignKeyName: "external_programs_organization_id_program_id_fkey"
+            columns: ["organization_id", "program_id"]
+            isOneToOne: false
+            referencedRelation: "programs"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      field_report_themes: {
+        Row: {
+          organization_id: string
+          report_id: string
+          theme_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          organization_id: string
+          report_id: string
+          theme_id: string
+        }
+        Update: {
+          organization_id?: string
+          report_id?: string
+          theme_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "field_report_themes_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "field_report_themes_organization_id_report_id_fkey"
+            columns: ["organization_id", "report_id"]
+            isOneToOne: false
+            referencedRelation: "field_reports"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "field_report_themes_organization_id_theme_id_fkey"
+            columns: ["organization_id", "theme_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      field_reports: {
+        Row: {
+          activity_type_id: string
+          beneficiaries_count: number | null
+          client_key: string
+          created_at: string
+          created_by: string | null
+          event_on: string
+          id: string
+          organization_id: string
+          place_id: string | null
+          place_name: string | null
+          problem: string | null
+          program_id: string
+          result: string | null
+          taken_by: string | null
+          updated_at: string
+          updated_by: string | null
+          what_happened: string
+          who_affected: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          activity_type_id: string
+          beneficiaries_count?: number | null
+          client_key: string
+          created_at?: string
+          created_by?: string | null
+          event_on: string
+          id?: string
+          organization_id: string
+          place_id?: string | null
+          place_name?: string | null
+          problem?: string | null
+          program_id: string
+          result?: string | null
+          taken_by?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          what_happened: string
+          who_affected?: string | null
+        }
+        Update: {
+          activity_type_id?: string
+          beneficiaries_count?: number | null
+          client_key?: string
+          created_at?: string
+          created_by?: string | null
+          event_on?: string
+          id?: string
+          organization_id?: string
+          place_id?: string | null
+          place_name?: string | null
+          problem?: string | null
+          program_id?: string
+          result?: string | null
+          taken_by?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          what_happened?: string
+          who_affected?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "field_reports_organization_id_activity_type_id_fkey"
+            columns: ["organization_id", "activity_type_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "field_reports_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "field_reports_organization_id_place_id_fkey"
+            columns: ["organization_id", "place_id"]
+            isOneToOne: false
+            referencedRelation: "places"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "field_reports_organization_id_program_id_fkey"
             columns: ["organization_id", "program_id"]
             isOneToOne: false
             referencedRelation: "programs"
@@ -4427,6 +4745,170 @@ export type Database = {
           },
         ]
       }
+      photo_people: {
+        Row: {
+          beneficiary_id: string
+          created_at: string
+          created_by: string | null
+          organization_id: string
+          photo_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          beneficiary_id: string
+          created_at?: string
+          created_by?: string | null
+          organization_id: string
+          photo_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          beneficiary_id?: string
+          created_at?: string
+          created_by?: string | null
+          organization_id?: string
+          photo_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "photo_people_organization_id_beneficiary_id_fkey"
+            columns: ["organization_id", "beneficiary_id"]
+            isOneToOne: false
+            referencedRelation: "beneficiaries"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "photo_people_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "photo_people_organization_id_photo_id_fkey"
+            columns: ["organization_id", "photo_id"]
+            isOneToOne: false
+            referencedRelation: "photos"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      photos: {
+        Row: {
+          children: boolean
+          client_key: string
+          consent: string
+          created_at: string
+          created_by: string | null
+          file_id: string | null
+          hash: string | null
+          home_since: string | null
+          home_title: string | null
+          id: string
+          note: string | null
+          organization_id: string
+          rating: number | null
+          reject_reason: string | null
+          report_id: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          size_bytes: number
+          status: string
+          thumb_file_id: string | null
+          trashed_at: string | null
+          updated_at: string
+          updated_by: string | null
+          usable: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          children: boolean
+          client_key: string
+          consent: string
+          created_at?: string
+          created_by?: string | null
+          file_id?: string | null
+          hash?: string | null
+          home_since?: string | null
+          home_title?: string | null
+          id?: string
+          note?: string | null
+          organization_id: string
+          rating?: number | null
+          reject_reason?: string | null
+          report_id: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          size_bytes?: number
+          status?: string
+          thumb_file_id?: string | null
+          trashed_at?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          usable?: never
+        }
+        Update: {
+          children?: boolean
+          client_key?: string
+          consent?: string
+          created_at?: string
+          created_by?: string | null
+          file_id?: string | null
+          hash?: string | null
+          home_since?: string | null
+          home_title?: string | null
+          id?: string
+          note?: string | null
+          organization_id?: string
+          rating?: number | null
+          reject_reason?: string | null
+          report_id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          size_bytes?: number
+          status?: string
+          thumb_file_id?: string | null
+          trashed_at?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          usable?: never
+        }
+        Relationships: [
+          {
+            foreignKeyName: "photos_organization_id_file_id_fkey"
+            columns: ["organization_id", "file_id"]
+            isOneToOne: false
+            referencedRelation: "files"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "photos_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "photos_organization_id_report_id_fkey"
+            columns: ["organization_id", "report_id"]
+            isOneToOne: false
+            referencedRelation: "field_reports"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "photos_organization_id_thumb_file_id_fkey"
+            columns: ["organization_id", "thumb_file_id"]
+            isOneToOne: false
+            referencedRelation: "files"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
       placements: {
         Row: {
           beneficiary_id: string
@@ -5651,6 +6133,296 @@ export type Database = {
           },
         ]
       }
+      special_days: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string | null
+          day: number
+          id: string
+          month: number
+          name: string
+          name_hi: string | null
+          organization_id: string
+          updated_at: string
+          updated_by: string | null
+          year: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          day: number
+          id?: string
+          month: number
+          name: string
+          name_hi?: string | null
+          organization_id: string
+          updated_at?: string
+          updated_by?: string | null
+          year?: number | null
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          day?: number
+          id?: string
+          month?: number
+          name?: string
+          name_hi?: string | null
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          year?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "special_days_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      storage_settings: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          limit_bytes: number
+          organization_id: string
+          stop_percent: number
+          trash_days: number
+          updated_at: string
+          updated_by: string | null
+          warn_percent: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          limit_bytes?: number
+          organization_id: string
+          stop_percent?: number
+          trash_days?: number
+          updated_at?: string
+          updated_by?: string | null
+          warn_percent?: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          limit_bytes?: number
+          organization_id?: string
+          stop_percent?: number
+          trash_days?: number
+          updated_at?: string
+          updated_by?: string | null
+          warn_percent?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "storage_settings_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stories: {
+        Row: {
+          audience: string | null
+          channels: string[]
+          created_at: string
+          created_by: string | null
+          goal: string | null
+          hashtags: string | null
+          id: string
+          key_messages: string | null
+          kind_id: string
+          language_id: string
+          organization_id: string
+          program_id: string | null
+          published_link: string | null
+          status_id: string
+          story_text: string | null
+          summary: string | null
+          timeline: string | null
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          audience?: string | null
+          channels?: string[]
+          created_at?: string
+          created_by?: string | null
+          goal?: string | null
+          hashtags?: string | null
+          id?: string
+          key_messages?: string | null
+          kind_id: string
+          language_id: string
+          organization_id: string
+          program_id?: string | null
+          published_link?: string | null
+          status_id: string
+          story_text?: string | null
+          summary?: string | null
+          timeline?: string | null
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          audience?: string | null
+          channels?: string[]
+          created_at?: string
+          created_by?: string | null
+          goal?: string | null
+          hashtags?: string | null
+          id?: string
+          key_messages?: string | null
+          kind_id?: string
+          language_id?: string
+          organization_id?: string
+          program_id?: string | null
+          published_link?: string | null
+          status_id?: string
+          story_text?: string | null
+          summary?: string | null
+          timeline?: string | null
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stories_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stories_organization_id_kind_id_fkey"
+            columns: ["organization_id", "kind_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "stories_organization_id_language_id_fkey"
+            columns: ["organization_id", "language_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "stories_organization_id_program_id_fkey"
+            columns: ["organization_id", "program_id"]
+            isOneToOne: false
+            referencedRelation: "programs"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "stories_organization_id_status_id_fkey"
+            columns: ["organization_id", "status_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      story_photos: {
+        Row: {
+          organization_id: string
+          photo_id: string
+          sort: number
+          story_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          organization_id: string
+          photo_id: string
+          sort?: number
+          story_id: string
+        }
+        Update: {
+          organization_id?: string
+          photo_id?: string
+          sort?: number
+          story_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "story_photos_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "story_photos_organization_id_photo_id_fkey"
+            columns: ["organization_id", "photo_id"]
+            isOneToOne: false
+            referencedRelation: "photos"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "story_photos_organization_id_story_id_fkey"
+            columns: ["organization_id", "story_id"]
+            isOneToOne: false
+            referencedRelation: "stories"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      story_themes: {
+        Row: {
+          organization_id: string
+          story_id: string
+          theme_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          organization_id: string
+          story_id: string
+          theme_id: string
+        }
+        Update: {
+          organization_id?: string
+          story_id?: string
+          theme_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "story_themes_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "story_themes_organization_id_story_id_fkey"
+            columns: ["organization_id", "story_id"]
+            isOneToOne: false
+            referencedRelation: "stories"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "story_themes_organization_id_theme_id_fkey"
+            columns: ["organization_id", "theme_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
       tally_exports: {
         Row: {
           company: string
@@ -5838,6 +6610,13 @@ export type Database = {
         }
         Returns: string
       }
+      delete_trashed_photos: {
+        Args: { p_ids: string[]; p_org: string }
+        Returns: {
+          file_id: string
+          storage_key: string
+        }[]
+      }
       donation_accounts: {
         Args: { p_org: string }
         Returns: {
@@ -5928,6 +6707,17 @@ export type Database = {
       }
       issue_in_kind_receipt: { Args: { p_gift: string }; Returns: string }
       issue_receipt: { Args: { p_donation: string }; Returns: string }
+      known_photos: {
+        Args: { p_hashes: string[]; p_org: string }
+        Returns: string[]
+      }
+      marketing_numbers: {
+        Args: { p_org: string }
+        Returns: {
+          key: string
+          n: number
+        }[]
+      }
       move_beneficiary: {
         Args: {
           p_beneficiary: string
@@ -5977,6 +6767,18 @@ export type Database = {
           oldest_bill: string
           person_id: string
         }[]
+      }
+      photo_files_due: {
+        Args: { p_limit?: number }
+        Returns: {
+          file_id: string
+          storage_key: string
+        }[]
+      }
+      photo_files_gone: { Args: { p_files: string[] }; Returns: number }
+      photo_on_home: {
+        Args: { p_photo: string; p_title: string }
+        Returns: undefined
       }
       program_choices: {
         Args: { p_org: string }
@@ -6035,6 +6837,15 @@ export type Database = {
           p_note?: string
           p_org: string
           p_total: number
+        }
+        Returns: number
+      }
+      review_photos: {
+        Args: {
+          p_approve: boolean
+          p_ids: string[]
+          p_org: string
+          p_reason?: string
         }
         Returns: number
       }
@@ -6104,8 +6915,16 @@ export type Database = {
         Args: { p_field: string; p_types: string[] }
         Returns: undefined
       }
+      set_post_photos: {
+        Args: { p_ids: string[]; p_post: string }
+        Returns: undefined
+      }
       set_section_types: {
         Args: { p_section: string; p_types: string[] }
+        Returns: undefined
+      }
+      set_story_parts: {
+        Args: { p_photos: string[]; p_story: string; p_themes: string[] }
         Returns: undefined
       }
       sort_setup: {
@@ -6119,6 +6938,25 @@ export type Database = {
           user_id: string
         }[]
       }
+      storage_by_program: {
+        Args: { p_org: string }
+        Returns: {
+          bytes: number
+          name: string
+          photos: number
+          program_id: string
+        }[]
+      }
+      storage_state: {
+        Args: { p_org: string }
+        Returns: {
+          limit_bytes: number
+          percent: number
+          stop_percent: number
+          used: number
+          warn_percent: number
+        }[]
+      }
       submit_claim: {
         Args: {
           p_bills: Json
@@ -6129,6 +6967,10 @@ export type Database = {
           p_remarks: string
         }
         Returns: string
+      }
+      trash_photos: {
+        Args: { p_ids: string[]; p_org: string; p_trash: boolean }
+        Returns: number
       }
       undo_claim_payment: {
         Args: { p_bill: string; p_reason: string }

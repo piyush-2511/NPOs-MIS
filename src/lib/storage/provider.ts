@@ -22,6 +22,8 @@ export const UPLOAD_RULES: Record<string, { mime: RegExp; maxBytes: number }> = 
   },
   bill: { mime: /^(application\/pdf|image\/(jpeg|png|webp))$/, maxBytes: 10 * 1024 * 1024 },
   photo: { mime: /^image\/(jpeg|png|webp|heic|heif)$/, maxBytes: 15 * 1024 * 1024 },
+  /** Made small in the browser first, see lib/media/compress. */
+  gallery: { mime: /^image\/jpeg$/, maxBytes: 8 * 1024 * 1024 },
   document: {
     mime: /^(application\/pdf|image\/(jpeg|png|webp)|application\/vnd\.openxmlformats-officedocument\.[a-z.]+)$/,
     maxBytes: 50 * 1024 * 1024,

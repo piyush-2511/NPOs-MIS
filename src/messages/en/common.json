@@ -79,6 +79,16 @@
       "engagements": "Engagement",
       "reports": "Donor Reports",
       "settings": "Settings"
+    },
+    "marketing": {
+      "title": "Marketing",
+      "dashboard": "Marketing Dashboard",
+      "upload": "Upload Photos",
+      "review": "Photo Review",
+      "gallery": "Photo Gallery",
+      "calendar": "Content Calendar",
+      "stories": "Stories and Campaigns",
+      "storage": "Storage"
     }
   },
   "shell": {

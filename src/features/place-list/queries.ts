@@ -35,7 +35,18 @@ export async function placeChain(orgId: string, id: string | null): Promise<Plac
 
 /** "Village, Panchayat, Block, District, State" for each place, for lists that show where something happened. */
 export async function placePaths(orgId: string, ids: (string | null)[]): Promise<Record<string, string>> {
-  const out: Record<string, string> = {};
-  for (const id of [...new Set(ids.filter((x): x is string => !!x))]) out[id] = (await placeChain(orgId, id)).reverse().map((p) => p.name).join(', ');
-  return out;
+  const start = [...new Set(ids.filter((x): x is string => !!x))];
+  const known = new Map<string, { name: string; parent_id: string | null }>();
+  const supabase = await supabaseServer();
+  for (let level = 0, ask = start; ask.length && level < PLACE_LEVELS.length; level++) {
+    const { data, error } = await supabase.from('places').select('id, name, parent_id').eq('organization_id', orgId).in('id', ask);
+    if (error) throw error;
+    for (const p of data) known.set(p.id, p);
+    ask = [...new Set(data.flatMap((p) => (p.parent_id && !known.has(p.parent_id) ? [p.parent_id] : [])))];
+  }
+  return Object.fromEntries(start.map((id) => {
+    const names: string[] = [];
+    for (let at: string | null = id; at && names.length < PLACE_LEVELS.length; at = known.get(at)?.parent_id ?? null) if (known.has(at)) names.push(known.get(at)!.name);
+    return [id, names.join(', ')];
+  }));
 }

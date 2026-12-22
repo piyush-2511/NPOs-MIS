@@ -4,6 +4,7 @@ import { dailyDigest } from './daily-digest';
 import { describePhotos } from './describe-photos';
 import { importCommit } from './import-commit';
 import { invoiceRun } from './invoice-run';
+import { purgePhotos } from './purge-photos';
 import { renderPdfJob } from './render-pdf';
 import { sendEmailJob } from './send-email';
 
@@ -17,4 +18,5 @@ export const functions = [
   billingReminders,
   analyseReport,
   describePhotos,
+  purgePhotos,
 ];

@@ -90,7 +90,7 @@ export function FileField({
       onChange(await uploadFile(purpose === 'bill' ? await smaller(file) : file, { purpose, entity, entityId, onProgress: setProgress }));
     } catch (e) {
       const code = (e as Error).message;
-      setError(['tooLarge', 'typeNotAllowed', 'network', 'tooMany'].includes(code) ? code : 'failed');
+      setError(['tooLarge', 'typeNotAllowed', 'network', 'tooMany', 'storageFull'].includes(code) ? code : 'failed');
     } finally {
       setProgress(null);
       onBusy?.(false);

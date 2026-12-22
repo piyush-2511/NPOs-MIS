@@ -2,13 +2,13 @@ import 'server-only';
 import { getTranslations } from 'next-intl/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 
-type Note = { orgId: string; to: (string | null)[]; from: string; key: string; values: Record<string, string>; link: string };
+type Note = { orgId: string; to: (string | null)[]; from: string; key: string; values: Record<string, string>; link: string; namespace?: 'finance.notes' | 'mkt.notes' };
 
 /**
- * Puts a message behind the bell of each person, in their own language. `key` is a text under `finance.notes`.
+ * Puts a message behind the bell of each person, in their own language. `key` is a text under `finance.notes`, or another `namespace`.
  * The work itself is already saved, so a message that fails is only written to the log.
  */
-export async function notify({ orgId, to, from, key, values, link }: Note): Promise<void> {
+export async function notify({ orgId, to, from, key, values, link, namespace = 'finance.notes' }: Note): Promise<void> {
   try {
     const ids = [...new Set(to)].filter((id): id is string => !!id && id !== from);
     if (!ids.length) return;
@@ -16,7 +16,7 @@ export async function notify({ orgId, to, from, key, values, link }: Note): Prom
     const people = await admin.from('organization_members').select('user_id, profile:profiles!inner(locale)').eq('organization_id', orgId).eq('status', 'active').in('user_id', ids);
     if (people.error) throw people.error;
     const rows = await Promise.all(people.data.map(async (p) => {
-      const t = await getTranslations({ locale: p.profile.locale === 'hi' ? 'hi' : 'en', namespace: 'finance.notes' });
+      const t = await getTranslations({ locale: p.profile.locale === 'hi' ? 'hi' : 'en', namespace });
       return { organization_id: orgId, user_id: p.user_id, title: t(`${key}.title`, values), body: t(`${key}.body`, values), link };
     }));
     const { error } = await admin.from('notifications').insert(rows);

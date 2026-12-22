@@ -164,7 +164,8 @@
       "typeNotAllowed": "This type of file is not allowed here.",
       "network": "Upload stopped. Check your connection and try again.",
       "failed": "Upload failed. Try again.",
-      "tooMany": "You have uploaded many files. Try again in an hour."
+      "tooMany": "You have uploaded many files. Try again in an hour.",
+      "storageFull": "The storage of your NGO is full. Ask your admin."
     },
     "attachments": "Attachments",
     "none": "No files attached.",

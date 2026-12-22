@@ -79,6 +79,16 @@
       "engagements": "संपर्क",
       "reports": "दाता रिपोर्ट",
       "settings": "सेटिंग"
+    },
+    "marketing": {
+      "title": "प्रचार",
+      "dashboard": "प्रचार डैशबोर्ड",
+      "upload": "फ़ोटो अपलोड",
+      "review": "फ़ोटो जाँच",
+      "gallery": "फ़ोटो गैलरी",
+      "calendar": "सामग्री कैलेंडर",
+      "stories": "कहानियाँ और अभियान",
+      "storage": "स्टोरेज"
     }
   },
   "shell": {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TARGET_MAX, fitWithin, searchQuality } from '@/lib/media/compress';
 import { readExif } from '@/lib/media/exif';
-import { memoryStore, processQueue, retryDelay, type QueueSteps, type QueuedReport } from '@/lib/media/upload-queue';
+import { memoryStore, processQueue, retryDelay, RefusedError, type QueueSteps, type QueuedReport } from '@/lib/media/upload-queue';
 
 describe('compression sizing', () => {
   it('fits the long edge without upscaling', () => {
@@ -83,13 +83,34 @@ describe('upload queue', () => {
       width: 10,
       height: 10,
       consent: 'yes' as const,
-      childrenPresent: false,
-      beneficiaryId: null,
-      caption: '',
-      takenAt: null,
-      latitude: null,
-      longitude: null,
+      hash: null,
+      children: false,
+      rating: null,
+      note: '',
     })),
+  });
+  it('passes over what the server refuses for good', async () => {
+    const store = memoryStore();
+    await store.put({ ...item(), id: 'bad', createdAt: 0 });
+    await store.put(item());
+    const events: string[] = [];
+    const steps: QueueSteps = {
+      async createReport(i) {
+        if (i.id === 'bad') throw new RefusedError('storageFull');
+        return 'ok';
+      },
+      async slots() {
+        return { fileId: 'f', thumbFileId: 't', url: 'u', thumbUrl: 'tu', headers: {} };
+      },
+      async put() {},
+      async confirm() {},
+      async addPhoto(_i, p) {
+        if (p.clientKey === 'p1') throw new RefusedError('photoKnown');
+      },
+    };
+    expect(await processQueue(store, steps, (e) => e.state === 'done' && events.push(`${e.sent}/${e.total} ${e.refused?.join()}`))).toBe(1);
+    expect(events).toEqual(['1/2 photoKnown']);
+    expect([...store.items.values()].map((i) => [i.id, i.stuck])).toEqual([['bad', true]]);
   });
   it('finishes after the connection comes back, without duplicates', async () => {
     const store = memoryStore();

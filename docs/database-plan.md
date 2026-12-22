@@ -183,6 +183,9 @@ Donors, employees, volunteers and programs will use the same set-up in their pha
 | `field_reports` | Program, place, activity, date, what happened, result |
 | `field_report_themes` | Problem themes |
 | `photos` | File, consent, children, rating, review status, trash date, "Show on Home" |
+| `photo_people` | Beneficiaries who can be recognised in a photo |
+| `storage_settings` | Storage limit, warning level and days in the trash |
+| `special_days` | Days worth planning posts around |
 | `content_posts` | Calendar posts, platform, format, stage, caption |
 | `content_post_photos` | Photos used in a post |
 | `stories` | Impact stories, case studies and campaigns |

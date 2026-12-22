@@ -3,10 +3,13 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { Card, CardBar } from '@/components/ui/card';
 import { menuFor } from '@/config/modules';
 import { myFlashUpdates } from '@/features/flash-updates/queries';
+import { HomeCarousel } from '@/features/home/components/HomeCarousel';
 import { ModuleTiles } from '@/features/home/components/ModuleTiles';
 import { myModules } from '@/features/home/queries';
+import { homePhotos } from '@/features/photos/queries';
 import { getProfile, requireUser } from '@/lib/auth/user';
 import { getPermissions } from '@/lib/authz/can';
+import { hasPermission } from '@/lib/authz/permissions';
 import { getActiveOrg } from '@/lib/org/active-org';
 
 /** Home ("/" on the app host): a greeting, the person's modules and today's updates. Phase 9 replaces it with the full design. */
@@ -15,8 +18,8 @@ export default async function HomePage() {
   const me = await getActiveOrg();
   if (!me) redirect('/setup-org');
   const org = me.organization;
-  const [t, locale, profile, modules, permissions, updates] = await Promise.all([
-    getTranslations('common.home'), getLocale(), getProfile(), myModules(me), getPermissions(org.id), myFlashUpdates(org.id),
+  const [t, locale, profile, modules, permissions, updates, photos] = await Promise.all([
+    getTranslations('common.home'), getLocale(), getProfile(), myModules(me), getPermissions(org.id), myFlashUpdates(org.id), homePhotos(org.id),
   ]);
   const menu = menuFor(permissions);
   const today = new Intl.DateTimeFormat(locale === 'hi' ? 'hi-IN' : 'en-IN', { dateStyle: 'full', timeZone: 'Asia/Kolkata' }).format(new Date());
@@ -27,6 +30,7 @@ export default async function HomePage() {
         <h1 className="text-2xl font-bold">{t('welcome', { name: profile?.full_name ?? '' })}</h1>
         <p className="text-white/90">{org.name}</p>
       </div>
+      {photos.length > 0 && <HomeCarousel photos={photos} programLinks={hasPermission(permissions, 'program.program.view')} />}
       <h2 className="mt-1 text-lg font-bold">{t('modules')}</h2>
       {modules.length ? (
         <ModuleTiles modules={modules.map((key) => ({ key, href: menu.find((m) => m.id === key)?.pages?.[0]?.href }))} />

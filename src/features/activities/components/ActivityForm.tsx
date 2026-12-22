@@ -255,7 +255,7 @@ function ActivityPhotos({ activityId }: { activityId: string }) {
       </h2>
       {photos === null ? null : photos.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          {t('activities.mediaBody')} <Link href="/media/gallery">{t('activities.openGallery')}</Link>
+          {t('activities.mediaBody')} <Link href="/marketing/gallery">{t('activities.openGallery')}</Link>
         </p>
       ) : (
         <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6">

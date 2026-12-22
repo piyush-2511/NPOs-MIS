@@ -10,17 +10,18 @@ export type QueuedPhoto = {
   name: string;
   width: number;
   height: number;
-  consent: 'yes' | 'no' | 'not_asked';
-  childrenPresent: boolean;
-  beneficiaryId: string | null;
-  caption: string;
-  takenAt: string | null;
-  latitude: number | null;
-  longitude: number | null;
+  /** Of the original file, so the server can notice a photo it already has. */
+  hash: string | null;
+  consent: 'yes' | 'no' | 'unknown';
+  children: boolean;
+  rating: number | null;
+  note: string;
   fileId?: string;
   thumbFileId?: string;
   uploaded?: boolean;
   done?: boolean;
+  /** The server said no for good, such as a photo that is already there. */
+  refused?: string;
 };
 export type QueuedReport = {
   id: string; // = report client key
@@ -31,7 +32,12 @@ export type QueuedReport = {
   photos: QueuedPhoto[];
   attempts: number;
   lastError?: string;
+  /** The server said no for good. It waits for the person, not for the network. */
+  stuck?: boolean;
 };
+
+/** The server understood and said no. Sending the same again cannot help. */
+export class RefusedError extends Error {}
 
 export interface QueueStore {
   all(): Promise<QueuedReport[]>;
@@ -48,12 +54,12 @@ export type QueueSteps = {
   addPhoto(item: QueuedReport, photo: QueuedPhoto): Promise<void>;
 };
 
-export type QueueEvent = { id: string; sent: number; total: number; state: 'sending' | 'done' | 'waiting' };
+export type QueueEvent = { id: string; sent: number; total: number; state: 'sending' | 'done' | 'waiting' | 'stuck'; refused?: string[] };
 
 /** Send one queued report; throws on the first failing step (progress so far is saved). */
 export async function sendOne(store: QueueStore, item: QueuedReport, steps: QueueSteps, onEvent?: (e: QueueEvent) => void): Promise<void> {
   const total = item.photos.length;
-  const emit = (state: QueueEvent['state']) => onEvent?.({ id: item.id, sent: item.photos.filter((p) => p.done).length, total, state });
+  const emit = (state: QueueEvent['state']) => onEvent?.({ id: item.id, sent: item.photos.filter((p) => p.done && !p.refused).length, total, state, refused: item.photos.flatMap((p) => (p.refused ? [p.refused] : [])) });
   emit('sending');
   if (!item.reportId) {
     item.reportId = await steps.createReport(item);
@@ -72,7 +78,12 @@ export async function sendOne(store: QueueStore, item: QueuedReport, steps: Queu
       p.uploaded = true;
       await store.put(item);
     }
-    await steps.addPhoto(item, p);
+    try {
+      await steps.addPhoto(item, p);
+    } catch (e) {
+      if (!(e instanceof RefusedError)) throw e;
+      p.refused = e.message;
+    }
     p.done = true;
     // Drop the bytes once a photo is safely stored, so the phone frees space as it goes.
     p.full = new Blob([]);
@@ -89,14 +100,18 @@ export async function processQueue(store: QueueStore, steps: QueueSteps, onEvent
   const items = (await store.all()).sort((a, b) => a.createdAt - b.createdAt);
   let done = 0;
   for (const item of items) {
+    if (item.stuck) continue;
     try {
       await sendOne(store, item, steps, onEvent);
       done++;
     } catch (e) {
       item.attempts += 1;
       item.lastError = (e as Error).message.slice(0, 120);
+      item.stuck = e instanceof RefusedError;
       await store.put(item);
-      onEvent?.({ id: item.id, sent: item.photos.filter((p) => p.done).length, total: item.photos.length, state: 'waiting' });
+      onEvent?.({ id: item.id, sent: item.photos.filter((p) => p.done).length, total: item.photos.length, state: item.stuck ? 'stuck' : 'waiting' });
+      // A report the server refuses must not hold up the others.
+      if (item.stuck) continue;
       // Network down: stop here and try again on the next 'online' event or timer.
       break;
     }

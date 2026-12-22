@@ -175,7 +175,7 @@ Still to do: the old folders `src/features/{beneficiaries,services,batches,asses
 
 **Done when:** a donation gives a correct receipt and one Finance entry. Your CA must approve the receipt wording before real use.
 
-**State on 22 December 2026:** 5A to 5E are built and tested, migrations `0026` to `0029` are on `impactos-dev`. In a real browser, a throwaway NGO added a donor, recorded a donation, got one Finance entry and a numbered receipt in both languages, and emailed it. When the payment failed, the receipt was cancelled and the Finance entry went away. The NGO was then deleted. Database tests `0001` to `0007` pass (383 checks), and so do 180 unit tests, the Hindi text check, lint and the build.
+**State on 22 December 2026:** 5A to 5E are built and tested, migrations `0026` to `0029` are on `impactos-dev`, and it is committed. In a real browser, a throwaway NGO added a donor, recorded a donation, got one Finance entry and a numbered receipt in both languages, and emailed it. When the payment failed, the receipt was cancelled and the Finance entry went away. The NGO was then deleted. Database tests `0001` to `0007` pass (383 checks), and so do 180 unit tests, the Hindi text check, lint and the build.
 
 Not tried in the browser: saving a PAN, a foreign donation, and choosing a donor as funder of a program or camp. The CA has not approved the wording yet.
 
@@ -185,14 +185,26 @@ Logic comes from Storage-Manager.
 
 | Part | Work | Main files |
 |---|---|---|
-| 6A | Upload and gallery in the mock's design | `0030_photos.sql`, `src/features/field-media/` |
-| 6B | Photo review: approve, reject with a reason, many at once | `src/features/photo-review/` |
-| 6C | Storage use, limits, trash for 30 days | `0031_media_storage.sql`, `src/features/media-storage/`, a daily job |
-| 6D | Content calendar | `0032_content_posts.sql`, `src/features/content-calendar/` |
+| 6A | Upload from the phone with a queue, gallery, download as folders | `0030_photos.sql`, `src/features/photos/`, `src/lib/media/` |
+| 6B | Photo review: approve, reject with a reason, many at once | `src/features/photos/components/ReviewBoard.tsx` |
+| 6C | Storage use, limits, trash for 30 days | `0031_media_storage.sql`, `src/features/media-storage/`, `src/lib/jobs/functions/purge-photos.ts` |
+| 6D | Content calendar and special days | `0032_content_posts.sql`, `src/features/content-calendar/` |
 | 6E | Stories and campaigns | `0033_stories.sql`, `src/features/stories/` |
-| 6F | Marketing dashboard and "Show on Home" | `src/features/marketing-dashboard/` |
+| 6F | Marketing dashboard and "Show on Home" | `src/features/marketing-dashboard/`, `src/features/home/components/HomeCarousel.tsx` |
+
+**Rules**
+
+- A photo may be used only if it is approved, has consent and shows no children. The database works this out (`photos.usable`) and checks every use.
+- When a photo can no longer be used, it leaves planned posts, stories and Home by itself. Published posts keep it on record and show a warning.
+- When a beneficiary in a photo withdraws the consent to use photos, the photo loses its consent as well.
+- Every file counts towards the storage limit. New photos stop at 95%, so there is room for bills.
+- Nothing is published from the app. People post on each platform themselves.
 
 **Done when:** a photo without consent, or one that shows children, can't be used in a post, story or on Home.
+
+**State on 22 December 2026:** 6A to 6F are built and tested, migrations `0030` to `0033` are on `impactos-dev`. In a real browser, a throwaway NGO uploaded photos to Cloudflare R2, reviewed them, planned a post and put a photo on Home. When the beneficiary withdrew the consent, the photo left Home and the post. The NGO and its files were then deleted. Database tests `0001` to `0008` pass (452 checks), and so do 191 unit tests.
+
+Not tried: the nightly job that empties the trash (it needs Inngest on the live server; "Delete for good" uses the same code), uploading without internet on a real phone, and a full storage.
 
 ## Phase 7. Human Resources
 

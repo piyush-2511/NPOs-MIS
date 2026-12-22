@@ -129,7 +129,20 @@
     "receiptNotSent": "The email could not be sent. Try again in a few minutes.",
     "panTaken": "Another donor already has this PAN.",
     "alreadyLinked": "This beneficiary is already linked.",
-    "needsProgram": "This report also needs the right to see services."
+    "needsProgram": "This report also needs the right to see services.",
+    "whatShort": "Write at least 5 letters.",
+    "themesMany": "Choose at most three themes.",
+    "photosMany": "That is too many photos at once.",
+    "photosNeeded": "Choose at least one photo.",
+    "photoKnown": "A photo is already here, so it was left out.",
+    "photosChanged": "Someone else changed these photos. Open the page again.",
+    "photoNotUsable": "A photo may not be used: it needs approval and consent, and must show no children.",
+    "homeFull": "Home already has 10 photos. Remove one first.",
+    "consentWithdrawn": "A beneficiary in this photo withdrew the consent.",
+    "publishDate": "Choose a publish date first.",
+    "storageFull": "The storage of your NGO is full. Ask your admin.",
+    "typeNotAllowed": "This kind of file cannot be sent.",
+    "tooLarge": "This file is too large."
   },
   "slip": {
     "title": "ImpactOS sign-in slip",

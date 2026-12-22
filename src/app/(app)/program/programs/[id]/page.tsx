@@ -8,11 +8,14 @@ import { Button } from '@/components/ui/button';
 import { Card, CardBar } from '@/components/ui/card';
 import { BudgetBars } from '@/features/budgets/components/BudgetBars';
 import { programMoney } from '@/features/budgets/queries';
+import { PhotoGrid } from '@/features/photos/components/PhotoGrid';
+import { newestPhotos } from '@/features/photos/queries';
 import { getProgram, programChoices } from '@/features/program-list/queries';
 import { requireUser } from '@/lib/auth/user';
 import { can, requirePermission } from '@/lib/authz/can';
 import type { Locale } from '@/lib/i18n/config';
 import { formatDate, formatNumber } from '@/lib/i18n/format';
+import { listValues } from '@/lib/org/lists';
 import { supabaseServer } from '@/lib/supabase/server';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -25,9 +28,9 @@ export default async function ProgramPage({ params }: { params: Promise<{ id: st
   const me = await requirePermission('program.program.view');
   const locale = (await getLocale()) as Locale;
   const supabase = await supabaseServer();
-  const [program, choices, canEdit, seesMoney, numbers, t, tw, tc] = await Promise.all([
-    getProgram(me, id), programChoices(me, locale), can('program.program.edit'), can('finance.view'), supabase.rpc('program_numbers', { p_program: id }),
-    getTranslations('finance.programs'), getTranslations('work.programWork'), getTranslations('admin'),
+  const [program, choices, canEdit, seesMoney, numbers, photos, activities, t, tw, tp, tc] = await Promise.all([
+    getProgram(me, id), programChoices(me, locale), can('program.program.edit'), can('finance.view'), supabase.rpc('program_numbers', { p_program: id }), newestPhotos(me.organization.id, 6, id), listValues(me.organization.id, ['photo_activity'], locale),
+    getTranslations('finance.programs'), getTranslations('work.programWork'), getTranslations('mkt.dash'), getTranslations('admin'),
   ]);
   if (numbers.error) throw numbers.error;
   if (!program) notFound();
@@ -70,6 +73,7 @@ export default async function ProgramPage({ params }: { params: Promise<{ id: st
           })}
         </ul>
       </Card>
+      {photos.length > 0 && <Card><CardBar>{tp('newest')}</CardBar><PhotoGrid photos={photos} activities={activities.photo_activity} empty="" /></Card>}
       {money && (
         <Card>
           <CardBar>{t('moneyUsed')} <Button asChild size="sm" variant="quiet"><Link href={`/finance/budgets/${id}`} className="text-white no-underline">{t('utilisation')}</Link></Button></CardBar>
