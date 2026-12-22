@@ -1,0 +1,107 @@
+{
+  "nav": {
+    "home": {
+      "title": "होम"
+    },
+    "program": {
+      "title": "कार्यक्रम",
+      "overview": "अवलोकन",
+      "programs": "कार्यक्रम और परियोजनाएँ",
+      "beneficiaries": "लाभार्थी",
+      "services": "सेवाएँ",
+      "activities": "गतिविधि",
+      "batches": "बैच",
+      "assessments": "मूल्यांकन",
+      "externalPrograms": "योजनाएँ और साझेदार",
+      "indicators": "संकेतक",
+      "milestones": "उपलब्धियाँ",
+      "reports": "रिपोर्ट",
+      "servicesScheduled": "निर्धारित",
+      "servicesAvailed": "प्राप्त",
+      "servicesSessions": "सत्र",
+      "servicesProviders": "प्रदाता",
+      "assessmentTools": "उपकरण",
+      "followUps": "फ़ॉलो-अप"
+    },
+    "media": {
+      "title": "फ़ील्ड मीडिया",
+      "upload": "अपलोड",
+      "gallery": "गैलरी",
+      "storage": "स्टोरेज"
+    },
+    "admin": {
+      "title": "एडमिन",
+      "users": "उपयोगकर्ता",
+      "roles": "भूमिकाएँ और अनुमतियाँ",
+      "positions": "पद",
+      "activityLogs": "गतिविधि लॉग",
+      "billing": "बिलिंग",
+      "supportAccess": "सपोर्ट एक्सेस",
+      "servicesCatalogue": "सेवा सूची",
+      "places": "स्थान",
+      "activityTypes": "गतिविधि के प्रकार",
+      "problemThemes": "समस्या विषय",
+      "branches": "शाखाएँ",
+      "organisation": "संगठन",
+      "parameters": "संगठन के पैरामीटर",
+      "parametersBeneficiary": "लाभार्थी पैरामीटर",
+      "parametersLists": "ड्रॉपडाउन सूचियाँ",
+      "parametersNumbering": "नंबरिंग",
+      "departments": "विभाग",
+      "flashUpdates": "फ़्लैश अपडेट"
+    },
+    "finance": {
+      "title": "वित्त",
+      "dashboard": "डैशबोर्ड",
+      "entries": "आय और खर्च",
+      "review": "समीक्षा",
+      "claims": "खर्च के दावे",
+      "budgets": "कार्यक्रम बजट",
+      "reports": "वित्त रिपोर्ट",
+      "tally": "टैली एक्सपोर्ट",
+      "categories": "श्रेणियाँ",
+      "sources": "भुगतान स्रोत",
+      "settings": "वित्त सेटिंग"
+    }
+  },
+  "shell": {
+    "mainNav": "मुख्य नेविगेशन",
+    "skipToContent": "मुख्य सामग्री पर जाएँ",
+    "openMenu": "मेनू खोलें",
+    "closeMenu": "मेनू बंद करें",
+    "closePanel": "पैनल बंद करें",
+    "language": "भाषा",
+    "theme": "रंग थीम",
+    "themeLight": "हल्की",
+    "themeDark": "गहरी",
+    "themeSystem": "डिवाइस जैसी",
+    "breadcrumb": "पथ",
+    "soon": "जल्द",
+    "homeLink": "होम",
+    "branch": "शाखा : {name}",
+    "toggleMenu": "मेन्यू दिखाएँ या छिपाएँ"
+  },
+  "errors": {
+    "title": "कुछ गड़बड़ हो गई",
+    "body": "पेज लोड नहीं हो सका। इंटरनेट कनेक्शन देखें और फिर से कोशिश करें।",
+    "retry": "फिर से कोशिश करें",
+    "home": "होम पेज पर जाएँ",
+    "notFoundTitle": "पेज नहीं मिला",
+    "notFoundBody": "यह पता किसी पेज से मेल नहीं खाता। लिंक जाँचें या मेनू इस्तेमाल करें।"
+  },
+  "home": {
+    "welcome": "स्वागत है, {name}",
+    "modules": "आपके मॉड्यूल",
+    "noModules": "आपके लिए अभी कोई मॉड्यूल चालू नहीं है। अपने एडमिन से मॉड्यूल चुनने को कहें।",
+    "updates": "आज के अपडेट",
+    "about": {
+      "program": "लोग, सेवाएँ, बैच और शिविर",
+      "finance": "आय, खर्च, दावे और बजट",
+      "marketing": "अभियान, पोस्ट और फ़ोटो",
+      "hr": "कर्मचारी, उपस्थिति और छुट्टी",
+      "fundraising": "दानदाता, दान और रसीदें",
+      "governance": "बोर्ड, बैठकें और अनुपालन",
+      "admin": "आपका संगठन, लोग और सेटिंग"
+    }
+  }
+}

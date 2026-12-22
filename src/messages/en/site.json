@@ -1,0 +1,106 @@
+{
+  "meta": {
+    "title": "ImpactOS",
+    "description": "One simple place for NGOs to run programs, people, money and reports."
+  },
+  "header": {
+    "home": "ImpactOS Programs home",
+    "pricing": "Pricing",
+    "signIn": "Sign in",
+    "startTrial": "Start free trial"
+  },
+  "hero": {
+    "title": "Run your programs from registration to results",
+    "body": "One place for the people you serve, the services they receive, the change you can show, and the reports your donors ask for. Built for Indian NGOs, in Hindi and English, on a phone in the field.",
+    "primary": "Start free trial",
+    "secondary": "See pricing"
+  },
+  "features": {
+    "title": "What it does",
+    "items": {
+      "beneficiaries": {
+        "title": "Register people in two minutes",
+        "body": "Phone-first registration with consent, duplicate checks and village names from the government directory."
+      },
+      "services": {
+        "title": "Services, sessions and batches",
+        "body": "Schedule and record services, mark attendance for camps and classes, and run cohorts to completion."
+      },
+      "results": {
+        "title": "Show the change",
+        "body": "Baseline and endline assessments, indicators with targets that fill themselves from your data, and milestones."
+      },
+      "field": {
+        "title": "Works on a weak network",
+        "body": "Field photos and reports wait on the phone and send when the signal returns."
+      },
+      "schemes": {
+        "title": "Link people to schemes",
+        "body": "Refer people to government schemes and partners, track applications and the benefits received."
+      },
+      "hindi": {
+        "title": "Hindi and English",
+        "body": "Every screen, form and report in both languages, with Devanagari PDFs."
+      }
+    }
+  },
+  "trust": {
+    "title": "Your data stays yours",
+    "body": "Each NGO sees only its own records, field staff see only their programs, Aadhaar is never stored in full, and every change is logged."
+  },
+  "cta": {
+    "title": "Try it with your next program",
+    "body": "30 days free. Import your existing Excel list on day one.",
+    "button": "Start free trial"
+  },
+  "footer": {
+    "tagline": "Program management for Indian NGOs",
+    "pricing": "Pricing",
+    "rights": "© ImpactOS"
+  },
+  "pricing": {
+    "title": "Pricing",
+    "intro": "Plans by team size. Every plan includes Hindi and English, field uploads and Excel import.",
+    "from": "from",
+    "perMonth": "per month",
+    "popular": "Most chosen",
+    "choose": "Start free trial",
+    "contact": "Talk to us",
+    "faqTitle": "Questions",
+    "plans": {
+      "starter": {
+        "name": "Starter",
+        "for": "One program, a small team",
+        "price": "₹999",
+        "f1": "Up to 5 staff",
+        "f2": "Beneficiaries, services, activities",
+        "f3": "Field photos and reports",
+        "f4": "Email support"
+      },
+      "growth": {
+        "name": "Growth",
+        "for": "Several programs and branches",
+        "price": "₹2,999",
+        "f1": "Up to 25 staff",
+        "f2": "Batches, assessments, indicators",
+        "f3": "Scheme referrals and follow-ups",
+        "f4": "AI report drafts"
+      },
+      "enterprise": {
+        "name": "Enterprise",
+        "for": "Large NGOs and networks",
+        "price": "Custom",
+        "f1": "Unlimited staff",
+        "f2": "Custom fields and imports",
+        "f3": "Your own Google Drive for files",
+        "f4": "Onboarding help"
+      }
+    },
+    "faq": {
+      "q1": "Can field staff use it without a laptop?",
+      "a1": "Yes. Registration, attendance, assessments and photo uploads are designed for a phone.",
+      "q2": "Can we bring our existing data?",
+      "a2": "Yes. Import beneficiaries from Excel with checks, and undo within 24 hours."
+    }
+  }
+}

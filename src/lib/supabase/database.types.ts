@@ -1,0 +1,3214 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.2"
+  }
+  public: {
+    Tables: {
+      audit_log: {
+        Row: {
+          action: string
+          at: string
+          changes: Json | null
+          id: number
+          organization_id: string | null
+          record_id: string | null
+          table_name: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          at?: string
+          changes?: Json | null
+          id?: never
+          organization_id?: string | null
+          record_id?: string | null
+          table_name: string
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          at?: string
+          changes?: Json | null
+          id?: never
+          organization_id?: string | null
+          record_id?: string | null
+          table_name?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      beneficiaries: {
+        Row: {
+          branch_id: string
+          created_at: string
+          created_by: string | null
+          data: NonNullable<Json>
+          file_no: string
+          id: string
+          manager_id: string | null
+          name: string
+          organization_id: string
+          phone: string | null
+          photo_file_id: string | null
+          registered_on: string
+          status_id: string
+          trashed_at: string | null
+          type_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          branch_id: string
+          created_at?: string
+          created_by?: string | null
+          data?: NonNullable<Json>
+          file_no: string
+          id?: string
+          manager_id?: string | null
+          name: string
+          organization_id: string
+          phone?: string | null
+          photo_file_id?: string | null
+          registered_on?: string
+          status_id: string
+          trashed_at?: string | null
+          type_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          data?: NonNullable<Json>
+          file_no?: string
+          id?: string
+          manager_id?: string | null
+          name?: string
+          organization_id?: string
+          phone?: string | null
+          photo_file_id?: string | null
+          registered_on?: string
+          status_id?: string
+          trashed_at?: string | null
+          type_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "beneficiaries_organization_id_branch_id_fkey"
+            columns: ["organization_id", "branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "beneficiaries_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "beneficiaries_organization_id_manager_id_fkey"
+            columns: ["organization_id", "manager_id"]
+            isOneToOne: false
+            referencedRelation: "organization_members"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "beneficiaries_organization_id_photo_file_id_fkey"
+            columns: ["organization_id", "photo_file_id"]
+            isOneToOne: false
+            referencedRelation: "files"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "beneficiaries_organization_id_status_id_fkey"
+            columns: ["organization_id", "status_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "beneficiaries_organization_id_type_id_fkey"
+            columns: ["organization_id", "type_id"]
+            isOneToOne: false
+            referencedRelation: "record_types"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      beneficiary_bank: {
+        Row: {
+          account_holder: string
+          account_last4: string
+          account_number_encrypted: string
+          account_type: string | null
+          bank_name: string
+          beneficiary_id: string
+          branch_name: string | null
+          created_at: string
+          created_by: string | null
+          ifsc: string | null
+          joint_holder: string | null
+          organization_id: string
+          remarks: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          account_holder: string
+          account_last4: string
+          account_number_encrypted: string
+          account_type?: string | null
+          bank_name: string
+          beneficiary_id: string
+          branch_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          ifsc?: string | null
+          joint_holder?: string | null
+          organization_id: string
+          remarks?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          account_holder?: string
+          account_last4?: string
+          account_number_encrypted?: string
+          account_type?: string | null
+          bank_name?: string
+          beneficiary_id?: string
+          branch_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          ifsc?: string | null
+          joint_holder?: string | null
+          organization_id?: string
+          remarks?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "beneficiary_bank_organization_id_beneficiary_id_fkey"
+            columns: ["organization_id", "beneficiary_id"]
+            isOneToOne: false
+            referencedRelation: "beneficiaries"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "beneficiary_bank_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      beneficiary_branch_changes: {
+        Row: {
+          beneficiary_id: string
+          changed_on: string
+          created_at: string
+          created_by: string | null
+          from_branch_id: string
+          id: string
+          organization_id: string
+          reason: string | null
+          to_branch_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          beneficiary_id: string
+          changed_on: string
+          created_at?: string
+          created_by?: string | null
+          from_branch_id: string
+          id?: string
+          organization_id: string
+          reason?: string | null
+          to_branch_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          beneficiary_id?: string
+          changed_on?: string
+          created_at?: string
+          created_by?: string | null
+          from_branch_id?: string
+          id?: string
+          organization_id?: string
+          reason?: string | null
+          to_branch_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "beneficiary_branch_changes_organization_id_beneficiary_id_fkey"
+            columns: ["organization_id", "beneficiary_id"]
+            isOneToOne: false
+            referencedRelation: "beneficiaries"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "beneficiary_branch_changes_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "beneficiary_branch_changes_organization_id_from_branch_id_fkey"
+            columns: ["organization_id", "from_branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "beneficiary_branch_changes_organization_id_to_branch_id_fkey"
+            columns: ["organization_id", "to_branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      beneficiary_consents: {
+        Row: {
+          beneficiary_id: string
+          created_at: string
+          created_by: string | null
+          file_id: string | null
+          given_by: string
+          given_on: string
+          id: string
+          method: string
+          organization_id: string
+          purpose: string
+          relationship: string | null
+          updated_at: string
+          updated_by: string | null
+          withdrawn_on: string | null
+          withdrawn_reason: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          beneficiary_id: string
+          created_at?: string
+          created_by?: string | null
+          file_id?: string | null
+          given_by: string
+          given_on?: string
+          id?: string
+          method: string
+          organization_id: string
+          purpose: string
+          relationship?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          withdrawn_on?: string | null
+          withdrawn_reason?: string | null
+        }
+        Update: {
+          beneficiary_id?: string
+          created_at?: string
+          created_by?: string | null
+          file_id?: string | null
+          given_by?: string
+          given_on?: string
+          id?: string
+          method?: string
+          organization_id?: string
+          purpose?: string
+          relationship?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          withdrawn_on?: string | null
+          withdrawn_reason?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "beneficiary_consents_organization_id_beneficiary_id_fkey"
+            columns: ["organization_id", "beneficiary_id"]
+            isOneToOne: false
+            referencedRelation: "beneficiaries"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "beneficiary_consents_organization_id_file_id_fkey"
+            columns: ["organization_id", "file_id"]
+            isOneToOne: false
+            referencedRelation: "files"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "beneficiary_consents_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      beneficiary_entries: {
+        Row: {
+          beneficiary_id: string
+          created_at: string
+          created_by: string | null
+          data: NonNullable<Json>
+          id: string
+          is_list: boolean
+          organization_id: string
+          section_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          beneficiary_id: string
+          created_at?: string
+          created_by?: string | null
+          data?: NonNullable<Json>
+          id?: string
+          is_list?: boolean
+          organization_id: string
+          section_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          beneficiary_id?: string
+          created_at?: string
+          created_by?: string | null
+          data?: NonNullable<Json>
+          id?: string
+          is_list?: boolean
+          organization_id?: string
+          section_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "beneficiary_entries_organization_id_beneficiary_id_fkey"
+            columns: ["organization_id", "beneficiary_id"]
+            isOneToOne: false
+            referencedRelation: "beneficiaries"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "beneficiary_entries_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "beneficiary_entries_organization_id_section_id_fkey"
+            columns: ["organization_id", "section_id"]
+            isOneToOne: false
+            referencedRelation: "form_sections"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      branches: {
+        Row: {
+          active: boolean
+          address_1: string | null
+          address_2: string | null
+          address_3: string | null
+          city: string | null
+          code: string
+          contact_person: string | null
+          country: string | null
+          created_at: string
+          created_by: string | null
+          district: string | null
+          email: string | null
+          fax: string | null
+          id: string
+          name: string
+          organization_id: string
+          phone: string | null
+          pin_code: string | null
+          reports_to: string | null
+          state: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          address_1?: string | null
+          address_2?: string | null
+          address_3?: string | null
+          city?: string | null
+          code: string
+          contact_person?: string | null
+          country?: string | null
+          created_at?: string
+          created_by?: string | null
+          district?: string | null
+          email?: string | null
+          fax?: string | null
+          id?: string
+          name: string
+          organization_id: string
+          phone?: string | null
+          pin_code?: string | null
+          reports_to?: string | null
+          state?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          active?: boolean
+          address_1?: string | null
+          address_2?: string | null
+          address_3?: string | null
+          city?: string | null
+          code?: string
+          contact_person?: string | null
+          country?: string | null
+          created_at?: string
+          created_by?: string | null
+          district?: string | null
+          email?: string | null
+          fax?: string | null
+          id?: string
+          name?: string
+          organization_id?: string
+          phone?: string | null
+          pin_code?: string | null
+          reports_to?: string | null
+          state?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "branches_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "branches_organization_id_reports_to_fkey"
+            columns: ["organization_id", "reports_to"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      departments: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          organization_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          organization_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "departments_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      entities: {
+        Row: {
+          key: string
+          module: string
+          name: string
+          private_permission: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          module: string
+          name: string
+          private_permission?: string | null
+        }
+        Update: {
+          key?: string
+          module?: string
+          name?: string
+          private_permission?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "entities_module_fkey"
+            columns: ["module"]
+            isOneToOne: false
+            referencedRelation: "modules"
+            referencedColumns: ["key"]
+          },
+          {
+            foreignKeyName: "entities_private_permission_fkey"
+            columns: ["private_permission"]
+            isOneToOne: false
+            referencedRelation: "permissions"
+            referencedColumns: ["key"]
+          },
+        ]
+      }
+      expense_claim_bills: {
+        Row: {
+          amount: number
+          bill_date: string
+          category_id: string
+          claim_id: string
+          created_at: string
+          created_by: string | null
+          distance_km: number | null
+          file_id: string | null
+          id: string
+          kind: string
+          note: string | null
+          organization_id: string
+          paid_on: string | null
+          paid_to: string
+          position: number
+          reference: string | null
+          source_id: string | null
+          travel_from: string | null
+          travel_mode_id: string | null
+          travel_to: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          bill_date: string
+          category_id: string
+          claim_id: string
+          created_at?: string
+          created_by?: string | null
+          distance_km?: number | null
+          file_id?: string | null
+          id?: string
+          kind?: string
+          note?: string | null
+          organization_id: string
+          paid_on?: string | null
+          paid_to: string
+          position: number
+          reference?: string | null
+          source_id?: string | null
+          travel_from?: string | null
+          travel_mode_id?: string | null
+          travel_to?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          amount?: number
+          bill_date?: string
+          category_id?: string
+          claim_id?: string
+          created_at?: string
+          created_by?: string | null
+          distance_km?: number | null
+          file_id?: string | null
+          id?: string
+          kind?: string
+          note?: string | null
+          organization_id?: string
+          paid_on?: string | null
+          paid_to?: string
+          position?: number
+          reference?: string | null
+          source_id?: string | null
+          travel_from?: string | null
+          travel_mode_id?: string | null
+          travel_to?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "expense_claim_bills_organization_id_category_id_kind_fkey"
+            columns: ["organization_id", "category_id", "kind"]
+            isOneToOne: false
+            referencedRelation: "finance_categories"
+            referencedColumns: ["organization_id", "id", "kind"]
+          },
+          {
+            foreignKeyName: "expense_claim_bills_organization_id_claim_id_fkey"
+            columns: ["organization_id", "claim_id"]
+            isOneToOne: false
+            referencedRelation: "expense_claims"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "expense_claim_bills_organization_id_file_id_fkey"
+            columns: ["organization_id", "file_id"]
+            isOneToOne: false
+            referencedRelation: "files"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "expense_claim_bills_organization_id_source_id_fkey"
+            columns: ["organization_id", "source_id"]
+            isOneToOne: false
+            referencedRelation: "payment_sources"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "expense_claim_bills_organization_id_travel_mode_id_fkey"
+            columns: ["organization_id", "travel_mode_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      expense_claim_steps: {
+        Row: {
+          amount: number | null
+          at: string
+          by_user: string | null
+          claim_id: string
+          id: number
+          note: string | null
+          organization_id: string
+          step: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number | null
+          at?: string
+          by_user?: string | null
+          claim_id: string
+          id?: never
+          note?: string | null
+          organization_id: string
+          step: string
+        }
+        Update: {
+          amount?: number | null
+          at?: string
+          by_user?: string | null
+          claim_id?: string
+          id?: never
+          note?: string | null
+          organization_id?: string
+          step?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "expense_claim_steps_organization_id_claim_id_fkey"
+            columns: ["organization_id", "claim_id"]
+            isOneToOne: false
+            referencedRelation: "expense_claims"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      expense_claims: {
+        Row: {
+          approved_by: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          number: string
+          organization_id: string
+          person_id: string
+          program_id: string | null
+          purpose: string
+          remarks: string | null
+          status: string
+          submitted_on: string
+          supervisor_id: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          approved_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          number: string
+          organization_id: string
+          person_id: string
+          program_id?: string | null
+          purpose: string
+          remarks?: string | null
+          status: string
+          submitted_on?: string
+          supervisor_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          approved_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          number?: string
+          organization_id?: string
+          person_id?: string
+          program_id?: string | null
+          purpose?: string
+          remarks?: string | null
+          status?: string
+          submitted_on?: string
+          supervisor_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "expense_claims_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expense_claims_organization_id_person_id_fkey"
+            columns: ["organization_id", "person_id"]
+            isOneToOne: false
+            referencedRelation: "organization_members"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "expense_claims_organization_id_program_id_fkey"
+            columns: ["organization_id", "program_id"]
+            isOneToOne: false
+            referencedRelation: "programs"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "expense_claims_organization_id_supervisor_id_fkey"
+            columns: ["organization_id", "supervisor_id"]
+            isOneToOne: false
+            referencedRelation: "organization_members"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      files: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          mime: string
+          name: string
+          organization_id: string
+          size_bytes: number
+          status: string
+          storage_key: string
+          updated_at: string
+          updated_by: string | null
+          uploaded_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          mime: string
+          name: string
+          organization_id: string
+          size_bytes: number
+          status?: string
+          storage_key: string
+          updated_at?: string
+          updated_by?: string | null
+          uploaded_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          mime?: string
+          name?: string
+          organization_id?: string
+          size_bytes?: number
+          status?: string
+          storage_key?: string
+          updated_at?: string
+          updated_by?: string | null
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "files_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "files_uploaded_by_fkey"
+            columns: ["uploaded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      finance_categories: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          label: string
+          organization_id: string
+          sort: number
+          tally_group: string
+          tally_ledger: string
+          travel: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind: string
+          label: string
+          organization_id: string
+          sort?: number
+          tally_group: string
+          tally_ledger: string
+          travel?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          label?: string
+          organization_id?: string
+          sort?: number
+          tally_group?: string
+          tally_ledger?: string
+          travel?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_categories_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      finance_entries: {
+        Row: {
+          amount: number
+          category_id: string
+          created_at: string
+          created_by: string | null
+          entry_date: string
+          export_id: string | null
+          file_id: string | null
+          id: string
+          kind: string
+          narration: string
+          organization_id: string
+          origin: string
+          origin_id: string | null
+          party: string
+          program_id: string | null
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          source_id: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+          voucher: Json | null
+          voucher_no: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          category_id: string
+          created_at?: string
+          created_by?: string | null
+          entry_date: string
+          export_id?: string | null
+          file_id?: string | null
+          id?: string
+          kind: string
+          narration: string
+          organization_id: string
+          origin?: string
+          origin_id?: string | null
+          party: string
+          program_id?: string | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          source_id: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          voucher?: Json | null
+          voucher_no?: string | null
+        }
+        Update: {
+          amount?: number
+          category_id?: string
+          created_at?: string
+          created_by?: string | null
+          entry_date?: string
+          export_id?: string | null
+          file_id?: string | null
+          id?: string
+          kind?: string
+          narration?: string
+          organization_id?: string
+          origin?: string
+          origin_id?: string | null
+          party?: string
+          program_id?: string | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          source_id?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          voucher?: Json | null
+          voucher_no?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_entries_organization_id_category_id_kind_fkey"
+            columns: ["organization_id", "category_id", "kind"]
+            isOneToOne: false
+            referencedRelation: "finance_categories"
+            referencedColumns: ["organization_id", "id", "kind"]
+          },
+          {
+            foreignKeyName: "finance_entries_organization_id_export_id_fkey"
+            columns: ["organization_id", "export_id"]
+            isOneToOne: false
+            referencedRelation: "tally_exports"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "finance_entries_organization_id_file_id_fkey"
+            columns: ["organization_id", "file_id"]
+            isOneToOne: false
+            referencedRelation: "files"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "finance_entries_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "finance_entries_organization_id_program_id_fkey"
+            columns: ["organization_id", "program_id"]
+            isOneToOne: false
+            referencedRelation: "programs"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "finance_entries_organization_id_source_id_fkey"
+            columns: ["organization_id", "source_id"]
+            isOneToOne: false
+            referencedRelation: "payment_sources"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      finance_settings: {
+        Row: {
+          bill_needed_above: number
+          claim_admin_above: number
+          claim_supervisor_id: string | null
+          created_at: string
+          created_by: string | null
+          opening_balance: number
+          organization_id: string
+          tally_company: string
+          unusual_above: number
+          updated_at: string
+          updated_by: string | null
+          voucher_prefix: string
+        }
+        ComputedFields: never
+        Insert: {
+          bill_needed_above?: number
+          claim_admin_above?: number
+          claim_supervisor_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          opening_balance?: number
+          organization_id: string
+          tally_company?: string
+          unusual_above?: number
+          updated_at?: string
+          updated_by?: string | null
+          voucher_prefix?: string
+        }
+        Update: {
+          bill_needed_above?: number
+          claim_admin_above?: number
+          claim_supervisor_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          opening_balance?: number
+          organization_id?: string
+          tally_company?: string
+          unusual_above?: number
+          updated_at?: string
+          updated_by?: string | null
+          voucher_prefix?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_settings_organization_id_claim_supervisor_id_fkey"
+            columns: ["organization_id", "claim_supervisor_id"]
+            isOneToOne: false
+            referencedRelation: "organization_members"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "finance_settings_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      flash_update_reads: {
+        Row: {
+          organization_id: string
+          read_at: string
+          update_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          organization_id: string
+          read_at?: string
+          update_id: string
+          user_id?: string
+        }
+        Update: {
+          organization_id?: string
+          read_at?: string
+          update_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "flash_update_reads_organization_id_update_id_fkey"
+            columns: ["organization_id", "update_id"]
+            isOneToOne: false
+            referencedRelation: "flash_updates"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      flash_updates: {
+        Row: {
+          active: boolean
+          audience: string
+          branch_id: string | null
+          created_at: string
+          created_by: string | null
+          department_id: string | null
+          description: string
+          ends_on: string
+          id: string
+          name: string
+          organization_id: string
+          starts_on: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          audience?: string
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          department_id?: string | null
+          description: string
+          ends_on: string
+          id?: string
+          name: string
+          organization_id: string
+          starts_on: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          active?: boolean
+          audience?: string
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          department_id?: string | null
+          description?: string
+          ends_on?: string
+          id?: string
+          name?: string
+          organization_id?: string
+          starts_on?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "flash_updates_organization_id_branch_id_fkey"
+            columns: ["organization_id", "branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "flash_updates_organization_id_department_id_fkey"
+            columns: ["organization_id", "department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "flash_updates_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      form_field_types: {
+        Row: {
+          field_id: string
+          organization_id: string
+          type_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          field_id: string
+          organization_id: string
+          type_id: string
+        }
+        Update: {
+          field_id?: string
+          organization_id?: string
+          type_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "form_field_types_organization_id_field_id_fkey"
+            columns: ["organization_id", "field_id"]
+            isOneToOne: false
+            referencedRelation: "form_fields"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "form_field_types_organization_id_type_id_fkey"
+            columns: ["organization_id", "type_id"]
+            isOneToOne: false
+            referencedRelation: "record_types"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      form_fields: {
+        Row: {
+          active: boolean
+          core_column: string | null
+          created_at: string
+          created_by: string | null
+          entity: string
+          help: string | null
+          id: string
+          key: string
+          label: string
+          label_hi: string | null
+          list_id: string | null
+          locked: boolean
+          max_value: number | null
+          min_value: number | null
+          organization_id: string
+          required: boolean
+          searchable: boolean
+          section_id: string
+          show_in_list: boolean
+          sort: number
+          type: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          core_column?: string | null
+          created_at?: string
+          created_by?: string | null
+          entity: string
+          help?: string | null
+          id?: string
+          key: string
+          label: string
+          label_hi?: string | null
+          list_id?: string | null
+          locked?: boolean
+          max_value?: number | null
+          min_value?: number | null
+          organization_id: string
+          required?: boolean
+          searchable?: boolean
+          section_id: string
+          show_in_list?: boolean
+          sort?: number
+          type: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          active?: boolean
+          core_column?: string | null
+          created_at?: string
+          created_by?: string | null
+          entity?: string
+          help?: string | null
+          id?: string
+          key?: string
+          label?: string
+          label_hi?: string | null
+          list_id?: string | null
+          locked?: boolean
+          max_value?: number | null
+          min_value?: number | null
+          organization_id?: string
+          required?: boolean
+          searchable?: boolean
+          section_id?: string
+          show_in_list?: boolean
+          sort?: number
+          type?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "form_fields_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "form_fields_organization_id_list_id_fkey"
+            columns: ["organization_id", "list_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_lists"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "form_fields_organization_id_section_id_entity_fkey"
+            columns: ["organization_id", "section_id", "entity"]
+            isOneToOne: false
+            referencedRelation: "form_sections"
+            referencedColumns: ["organization_id", "id", "entity"]
+          },
+        ]
+      }
+      form_section_types: {
+        Row: {
+          organization_id: string
+          section_id: string
+          type_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          organization_id: string
+          section_id: string
+          type_id: string
+        }
+        Update: {
+          organization_id?: string
+          section_id?: string
+          type_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "form_section_types_organization_id_section_id_fkey"
+            columns: ["organization_id", "section_id"]
+            isOneToOne: false
+            referencedRelation: "form_sections"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "form_section_types_organization_id_type_id_fkey"
+            columns: ["organization_id", "type_id"]
+            isOneToOne: false
+            referencedRelation: "record_types"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      form_sections: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string | null
+          entity: string
+          id: string
+          is_private: boolean
+          key: string
+          name: string
+          name_hi: string | null
+          organization_id: string
+          sort: number
+          storage: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          entity: string
+          id?: string
+          is_private?: boolean
+          key: string
+          name: string
+          name_hi?: string | null
+          organization_id: string
+          sort?: number
+          storage?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          entity?: string
+          id?: string
+          is_private?: boolean
+          key?: string
+          name?: string
+          name_hi?: string | null
+          organization_id?: string
+          sort?: number
+          storage?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "form_sections_entity_fkey"
+            columns: ["entity"]
+            isOneToOne: false
+            referencedRelation: "entities"
+            referencedColumns: ["key"]
+          },
+          {
+            foreignKeyName: "form_sections_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      import_jobs: {
+        Row: {
+          column_map: NonNullable<Json>
+          created_at: string
+          created_by: string | null
+          entity: string
+          errors: NonNullable<Json>
+          file_id: string | null
+          id: string
+          organization_id: string
+          saved_rows: number
+          started_by: string | null
+          status: string
+          total_rows: number
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          column_map?: NonNullable<Json>
+          created_at?: string
+          created_by?: string | null
+          entity: string
+          errors?: NonNullable<Json>
+          file_id?: string | null
+          id?: string
+          organization_id: string
+          saved_rows?: number
+          started_by?: string | null
+          status?: string
+          total_rows?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          column_map?: NonNullable<Json>
+          created_at?: string
+          created_by?: string | null
+          entity?: string
+          errors?: NonNullable<Json>
+          file_id?: string | null
+          id?: string
+          organization_id?: string
+          saved_rows?: number
+          started_by?: string | null
+          status?: string
+          total_rows?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "import_jobs_entity_fkey"
+            columns: ["entity"]
+            isOneToOne: false
+            referencedRelation: "entities"
+            referencedColumns: ["key"]
+          },
+          {
+            foreignKeyName: "import_jobs_organization_id_file_id_fkey"
+            columns: ["organization_id", "file_id"]
+            isOneToOne: false
+            referencedRelation: "files"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "import_jobs_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "import_jobs_started_by_fkey"
+            columns: ["started_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      invitations: {
+        Row: {
+          accepted_at: string | null
+          all_branches: boolean
+          branch_ids: string[]
+          cancelled_at: string | null
+          created_at: string
+          created_by: string | null
+          department_id: string | null
+          email: string
+          expires_at: string
+          id: string
+          main_branch_id: string | null
+          modules: string[]
+          organization_id: string
+          role_id: string
+          token_hash: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          all_branches?: boolean
+          branch_ids?: string[]
+          cancelled_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          department_id?: string | null
+          email: string
+          expires_at?: string
+          id?: string
+          main_branch_id?: string | null
+          modules?: string[]
+          organization_id: string
+          role_id: string
+          token_hash: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          accepted_at?: string | null
+          all_branches?: boolean
+          branch_ids?: string[]
+          cancelled_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          department_id?: string | null
+          email?: string
+          expires_at?: string
+          id?: string
+          main_branch_id?: string | null
+          modules?: string[]
+          organization_id?: string
+          role_id?: string
+          token_hash?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invitations_organization_id_department_id_fkey"
+            columns: ["organization_id", "department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "invitations_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invitations_organization_id_main_branch_id_fkey"
+            columns: ["organization_id", "main_branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "invitations_organization_id_role_id_fkey"
+            columns: ["organization_id", "role_id"]
+            isOneToOne: false
+            referencedRelation: "roles"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      lookup_lists: {
+        Row: {
+          behaviours: string[]
+          created_at: string
+          created_by: string | null
+          id: string
+          is_system: boolean
+          key: string
+          name: string
+          name_hi: string | null
+          organization_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          behaviours?: string[]
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_system?: boolean
+          key: string
+          name: string
+          name_hi?: string | null
+          organization_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          behaviours?: string[]
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_system?: boolean
+          key?: string
+          name?: string
+          name_hi?: string | null
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lookup_lists_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lookup_values: {
+        Row: {
+          active: boolean
+          behaviour: string | null
+          code: string | null
+          color: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          key: string
+          label: string
+          label_hi: string | null
+          list_id: string
+          organization_id: string
+          parent_id: string | null
+          sort: number
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          behaviour?: string | null
+          code?: string | null
+          color?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          key: string
+          label: string
+          label_hi?: string | null
+          list_id: string
+          organization_id: string
+          parent_id?: string | null
+          sort?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          active?: boolean
+          behaviour?: string | null
+          code?: string | null
+          color?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          key?: string
+          label?: string
+          label_hi?: string | null
+          list_id?: string
+          organization_id?: string
+          parent_id?: string | null
+          sort?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lookup_values_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lookup_values_organization_id_list_id_fkey"
+            columns: ["organization_id", "list_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_lists"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "lookup_values_organization_id_parent_id_fkey"
+            columns: ["organization_id", "parent_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      member_branches: {
+        Row: {
+          branch_id: string
+          member_id: string
+          organization_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          branch_id: string
+          member_id: string
+          organization_id: string
+        }
+        Update: {
+          branch_id?: string
+          member_id?: string
+          organization_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_branches_organization_id_branch_id_fkey"
+            columns: ["organization_id", "branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "member_branches_organization_id_member_id_fkey"
+            columns: ["organization_id", "member_id"]
+            isOneToOne: false
+            referencedRelation: "organization_members"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      member_modules: {
+        Row: {
+          member_id: string
+          module: string
+          organization_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          member_id: string
+          module: string
+          organization_id: string
+        }
+        Update: {
+          member_id?: string
+          module?: string
+          organization_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_modules_organization_id_member_id_fkey"
+            columns: ["organization_id", "member_id"]
+            isOneToOne: false
+            referencedRelation: "organization_members"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "member_modules_organization_id_module_fkey"
+            columns: ["organization_id", "module"]
+            isOneToOne: false
+            referencedRelation: "organization_modules"
+            referencedColumns: ["organization_id", "module"]
+          },
+        ]
+      }
+      modules: {
+        Row: {
+          key: string
+          name: string
+          sort: number
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          name: string
+          sort: number
+        }
+        Update: {
+          key?: string
+          name?: string
+          sort?: number
+        }
+        Relationships: []
+      }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          emailed_at: string | null
+          id: string
+          link: string | null
+          organization_id: string
+          read_at: string | null
+          title: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string | null
+          created_at?: string
+          emailed_at?: string | null
+          id?: string
+          link?: string | null
+          organization_id: string
+          read_at?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          emailed_at?: string | null
+          id?: string
+          link?: string | null
+          organization_id?: string
+          read_at?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      number_series: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          digits: number
+          key: string
+          name: string
+          next_value: number
+          organization_id: string
+          pattern: string
+          period: string | null
+          restart_yearly: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          digits?: number
+          key: string
+          name: string
+          next_value?: number
+          organization_id: string
+          pattern: string
+          period?: string | null
+          restart_yearly?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          digits?: number
+          key?: string
+          name?: string
+          next_value?: number
+          organization_id?: string
+          pattern?: string
+          period?: string | null
+          restart_yearly?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "number_series_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organization_details: {
+        Row: {
+          about: string | null
+          address_1: string | null
+          address_2: string | null
+          address_3: string | null
+          city: string | null
+          contact_person: string | null
+          country: string
+          created_at: string
+          created_by: string | null
+          district: string | null
+          email: string | null
+          fax: string | null
+          fcra_details: string | null
+          financial_year_start_month: number
+          head_name: string | null
+          mission: string | null
+          organization_id: string
+          pan: string | null
+          phone: string | null
+          pin_code: string | null
+          reg_80g_details: string | null
+          reg_80g_number: string | null
+          reg_80g_valid_until: string | null
+          state: string | null
+          updated_at: string
+          updated_by: string | null
+          website: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          about?: string | null
+          address_1?: string | null
+          address_2?: string | null
+          address_3?: string | null
+          city?: string | null
+          contact_person?: string | null
+          country?: string
+          created_at?: string
+          created_by?: string | null
+          district?: string | null
+          email?: string | null
+          fax?: string | null
+          fcra_details?: string | null
+          financial_year_start_month?: number
+          head_name?: string | null
+          mission?: string | null
+          organization_id: string
+          pan?: string | null
+          phone?: string | null
+          pin_code?: string | null
+          reg_80g_details?: string | null
+          reg_80g_number?: string | null
+          reg_80g_valid_until?: string | null
+          state?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          website?: string | null
+        }
+        Update: {
+          about?: string | null
+          address_1?: string | null
+          address_2?: string | null
+          address_3?: string | null
+          city?: string | null
+          contact_person?: string | null
+          country?: string
+          created_at?: string
+          created_by?: string | null
+          district?: string | null
+          email?: string | null
+          fax?: string | null
+          fcra_details?: string | null
+          financial_year_start_month?: number
+          head_name?: string | null
+          mission?: string | null
+          organization_id?: string
+          pan?: string | null
+          phone?: string | null
+          pin_code?: string | null
+          reg_80g_details?: string | null
+          reg_80g_number?: string | null
+          reg_80g_valid_until?: string | null
+          state?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          website?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_details_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organization_members: {
+        Row: {
+          all_branches: boolean
+          created_at: string
+          created_by: string | null
+          department_id: string | null
+          id: string
+          main_branch_id: string | null
+          organization_id: string
+          role_id: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          all_branches?: boolean
+          created_at?: string
+          created_by?: string | null
+          department_id?: string | null
+          id?: string
+          main_branch_id?: string | null
+          organization_id: string
+          role_id: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          user_id: string
+        }
+        Update: {
+          all_branches?: boolean
+          created_at?: string
+          created_by?: string | null
+          department_id?: string | null
+          id?: string
+          main_branch_id?: string | null
+          organization_id?: string
+          role_id?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_members_organization_id_department_id_fkey"
+            columns: ["organization_id", "department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "organization_members_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "organization_members_organization_id_main_branch_id_fkey"
+            columns: ["organization_id", "main_branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "organization_members_organization_id_role_id_fkey"
+            columns: ["organization_id", "role_id"]
+            isOneToOne: false
+            referencedRelation: "roles"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "organization_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organization_modules: {
+        Row: {
+          module: string
+          organization_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          module: string
+          organization_id: string
+        }
+        Update: {
+          module?: string
+          organization_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_modules_module_fkey"
+            columns: ["module"]
+            isOneToOne: false
+            referencedRelation: "modules"
+            referencedColumns: ["key"]
+          },
+          {
+            foreignKeyName: "organization_modules_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organizations: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          short_name: string
+          slug: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          short_name: string
+          slug: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          short_name?: string
+          slug?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      payment_sources: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string | null
+          id: string
+          label: string
+          organization_id: string
+          sort: number
+          tally_group: string
+          tally_ledger: string
+          updated_at: string
+          updated_by: string | null
+          voucher_type: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          label: string
+          organization_id: string
+          sort?: number
+          tally_group: string
+          tally_ledger: string
+          updated_at?: string
+          updated_by?: string | null
+          voucher_type?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          label?: string
+          organization_id?: string
+          sort?: number
+          tally_group?: string
+          tally_ledger?: string
+          updated_at?: string
+          updated_by?: string | null
+          voucher_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_sources_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      permissions: {
+        Row: {
+          key: string
+          module: string
+          name: string
+          sort: number
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          module: string
+          name: string
+          sort?: number
+        }
+        Update: {
+          key?: string
+          module?: string
+          name?: string
+          sort?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "permissions_module_fkey"
+            columns: ["module"]
+            isOneToOne: false
+            referencedRelation: "modules"
+            referencedColumns: ["key"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          full_name: string
+          id: string
+          locale: string
+          must_change_password: boolean
+          phone: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          full_name: string
+          id: string
+          locale?: string
+          must_change_password?: boolean
+          phone?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          full_name?: string
+          id?: string
+          locale?: string
+          must_change_password?: boolean
+          phone?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      program_budget_heads: {
+        Row: {
+          amount: number
+          category_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          organization_id: string
+          program_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          category_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          organization_id: string
+          program_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          amount?: number
+          category_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          organization_id?: string
+          program_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "program_budget_heads_organization_id_category_id_kind_fkey"
+            columns: ["organization_id", "category_id", "kind"]
+            isOneToOne: false
+            referencedRelation: "finance_categories"
+            referencedColumns: ["organization_id", "id", "kind"]
+          },
+          {
+            foreignKeyName: "program_budget_heads_organization_id_program_id_fkey"
+            columns: ["organization_id", "program_id"]
+            isOneToOne: false
+            referencedRelation: "programs"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      programs: {
+        Row: {
+          branch_id: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          ends_on: string | null
+          funder: string | null
+          id: string
+          manager_id: string
+          name: string
+          organization_id: string
+          sanctioned_amount: number
+          starts_on: string
+          status_id: string
+          target_beneficiaries: number | null
+          theme_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          branch_id: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          ends_on?: string | null
+          funder?: string | null
+          id?: string
+          manager_id: string
+          name: string
+          organization_id: string
+          sanctioned_amount?: number
+          starts_on: string
+          status_id: string
+          target_beneficiaries?: number | null
+          theme_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          ends_on?: string | null
+          funder?: string | null
+          id?: string
+          manager_id?: string
+          name?: string
+          organization_id?: string
+          sanctioned_amount?: number
+          starts_on?: string
+          status_id?: string
+          target_beneficiaries?: number | null
+          theme_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "programs_organization_id_branch_id_fkey"
+            columns: ["organization_id", "branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "programs_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "programs_organization_id_manager_id_fkey"
+            columns: ["organization_id", "manager_id"]
+            isOneToOne: false
+            referencedRelation: "organization_members"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "programs_organization_id_status_id_fkey"
+            columns: ["organization_id", "status_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "programs_organization_id_theme_id_fkey"
+            columns: ["organization_id", "theme_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      record_types: {
+        Row: {
+          active: boolean
+          counts_as: string
+          created_at: string
+          created_by: string | null
+          entity: string
+          id: string
+          key: string
+          name: string
+          name_hi: string | null
+          organization_id: string
+          sort: number
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          counts_as?: string
+          created_at?: string
+          created_by?: string | null
+          entity: string
+          id?: string
+          key: string
+          name: string
+          name_hi?: string | null
+          organization_id: string
+          sort?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          active?: boolean
+          counts_as?: string
+          created_at?: string
+          created_by?: string | null
+          entity?: string
+          id?: string
+          key?: string
+          name?: string
+          name_hi?: string | null
+          organization_id?: string
+          sort?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "record_types_entity_fkey"
+            columns: ["entity"]
+            isOneToOne: false
+            referencedRelation: "entities"
+            referencedColumns: ["key"]
+          },
+          {
+            foreignKeyName: "record_types_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      role_permissions: {
+        Row: {
+          organization_id: string
+          permission: string
+          role_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          organization_id: string
+          permission: string
+          role_id: string
+        }
+        Update: {
+          organization_id?: string
+          permission?: string
+          role_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "role_permissions_organization_id_role_id_fkey"
+            columns: ["organization_id", "role_id"]
+            isOneToOne: false
+            referencedRelation: "roles"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "role_permissions_permission_fkey"
+            columns: ["permission"]
+            isOneToOne: false
+            referencedRelation: "permissions"
+            referencedColumns: ["key"]
+          },
+        ]
+      }
+      roles: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string | null
+          description: string | null
+          full_access: boolean
+          id: string
+          key: string
+          name: string
+          organization_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          full_access?: boolean
+          id?: string
+          key: string
+          name: string
+          organization_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          full_access?: boolean
+          id?: string
+          key?: string
+          name?: string
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "roles_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      setup_templates: {
+        Row: {
+          content: NonNullable<Json>
+          part: string
+          sort: number
+          template: string
+        }
+        ComputedFields: never
+        Insert: {
+          content: NonNullable<Json>
+          part: string
+          sort?: number
+          template: string
+        }
+        Update: {
+          content?: NonNullable<Json>
+          part?: string
+          sort?: number
+          template?: string
+        }
+        Relationships: []
+      }
+      sign_in_events: {
+        Row: {
+          at: string
+          event: string
+          id: number
+          ip: unknown
+          organization_id: string | null
+          user_agent: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          at?: string
+          event: string
+          id?: never
+          ip?: unknown
+          organization_id?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          at?: string
+          event?: string
+          id?: never
+          ip?: unknown
+          organization_id?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sign_in_events_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tally_exports: {
+        Row: {
+          company: string
+          created_at: string
+          created_by: string | null
+          entry_count: number
+          expense: number
+          from_date: string
+          id: string
+          income: number
+          organization_id: string
+          to_date: string
+          unlock_reason: string | null
+          unlocked_at: string | null
+          unlocked_by: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          company: string
+          created_at?: string
+          created_by?: string | null
+          entry_count: number
+          expense: number
+          from_date: string
+          id?: string
+          income: number
+          organization_id: string
+          to_date: string
+          unlock_reason?: string | null
+          unlocked_at?: string | null
+          unlocked_by?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          company?: string
+          created_at?: string
+          created_by?: string | null
+          entry_count?: number
+          expense?: number
+          from_date?: string
+          id?: string
+          income?: number
+          organization_id?: string
+          to_date?: string
+          unlock_reason?: string | null
+          unlocked_at?: string | null
+          unlocked_by?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tally_exports_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      username_logins: {
+        Row: {
+          organization_id: string
+          user_id: string
+          username: string
+        }
+        ComputedFields: never
+        Insert: {
+          organization_id: string
+          user_id: string
+          username: string
+        }
+        Update: {
+          organization_id?: string
+          user_id?: string
+          username?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "username_logins_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "username_logins_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      voucher_counters: {
+        Row: {
+          next_value: number
+          organization_id: string
+          year_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          next_value?: number
+          organization_id: string
+          year_start: string
+        }
+        Update: {
+          next_value?: number
+          organization_id?: string
+          year_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "voucher_counters_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      accept_invitation: { Args: { p_token: string }; Returns: string }
+      approve_claim: {
+        Args: { p_claim: string; p_total: number }
+        Returns: string
+      }
+      can_open_file: { Args: { p_file: string }; Returns: boolean }
+      claim_counts: {
+        Args: { p_org: string }
+        Returns: {
+          claims: number
+          status: string
+        }[]
+      }
+      claim_rules: {
+        Args: { p_org: string }
+        Returns: {
+          admin_above: number
+          bill_above: number
+          i_supervise: boolean
+          supervisor: string
+        }[]
+      }
+      create_organization: {
+        Args: {
+          p_name: string
+          p_short_name: string
+          p_slug: string
+          p_template?: string
+        }
+        Returns: string
+      }
+      create_tally_export: {
+        Args: {
+          p_count: number
+          p_from: string
+          p_org: string
+          p_to: string
+          p_total: number
+        }
+        Returns: string
+      }
+      entry_checks: {
+        Args: { p_ids: string[]; p_org: string }
+        Returns: {
+          duplicate: boolean
+          id: string
+          no_bill: boolean
+          unusual: boolean
+        }[]
+      }
+      finance_months: {
+        Args: {
+          p_from: string
+          p_org: string
+          p_pending: boolean
+          p_to: string
+        }
+        Returns: {
+          expense: number
+          income: number
+          month: string
+        }[]
+      }
+      finance_report: {
+        Args: {
+          p_from: string
+          p_group: string
+          p_org: string
+          p_pending: boolean
+          p_to: string
+        }
+        Returns: {
+          entries: number
+          expense: number
+          income: number
+          label: string
+        }[]
+      }
+      finance_summary: {
+        Args: { p_org: string }
+        Returns: {
+          balance: number
+          claims_to_approve: number
+          claims_to_pay: number
+          month_expense: number
+          month_income: number
+          not_exported: number
+          waiting: number
+          year_expense: number
+          year_income: number
+          year_start: string
+        }[]
+      }
+      move_beneficiary: {
+        Args: {
+          p_beneficiary: string
+          p_branch: string
+          p_on?: string
+          p_reason?: string
+        }
+        Returns: undefined
+      }
+      my_flash_updates: {
+        Args: { p_org: string }
+        Returns: {
+          description: string
+          ends_on: string
+          id: string
+          is_new: boolean
+          name: string
+          starts_on: string
+        }[]
+      }
+      pay_claim_bills: {
+        Args: {
+          p_bills: string[]
+          p_org: string
+          p_paid_on: string
+          p_reference: string
+          p_source: string
+          p_total: number
+        }
+        Returns: number
+      }
+      payouts: {
+        Args: { p_from: string; p_org: string; p_to: string }
+        Returns: {
+          amount: number
+          bills: number
+          name: string
+          person_id: string
+        }[]
+      }
+      people_to_pay: {
+        Args: { p_org: string }
+        Returns: {
+          amount: number
+          claims: number
+          name: string
+          oldest_bill: string
+          person_id: string
+        }[]
+      }
+      program_choices: {
+        Args: { p_org: string }
+        Returns: {
+          id: string
+          is_open: boolean
+          name: string
+        }[]
+      }
+      program_heads: {
+        Args: { p_program: string }
+        Returns: {
+          budget: number
+          category: string
+          category_id: string
+          head_id: string
+          spent: number
+        }[]
+      }
+      program_money: {
+        Args: { p_org: string }
+        Returns: {
+          program_id: string
+          received: number
+          spent: number
+          unpaid_claims: number
+        }[]
+      }
+      read_flash_updates: { Args: { p_org: string }; Returns: undefined }
+      return_claim: {
+        Args: { p_bill: string; p_note: string }
+        Returns: undefined
+      }
+      review_entries: {
+        Args: {
+          p_approve: boolean
+          p_ids: string[]
+          p_note?: string
+          p_org: string
+          p_total: number
+        }
+        Returns: number
+      }
+      save_member_access: {
+        Args: {
+          p_all_branches: boolean
+          p_branches: string[]
+          p_department: string
+          p_main_branch: string
+          p_member: string
+          p_modules: string[]
+          p_role: string
+        }
+        Returns: undefined
+      }
+      save_role_permissions: {
+        Args: { p_permissions: string[]; p_role: string }
+        Returns: undefined
+      }
+      set_field_types: {
+        Args: { p_field: string; p_types: string[] }
+        Returns: undefined
+      }
+      set_section_types: {
+        Args: { p_section: string; p_types: string[] }
+        Returns: undefined
+      }
+      sort_setup: {
+        Args: { p_ids: string[]; p_table: string }
+        Returns: undefined
+      }
+      staff_emails: {
+        Args: { p_org: string }
+        Returns: {
+          email: string
+          user_id: string
+        }[]
+      }
+      submit_claim: {
+        Args: {
+          p_bills: Json
+          p_claim: string
+          p_org: string
+          p_program: string
+          p_purpose: string
+          p_remarks: string
+        }
+        Returns: string
+      }
+      undo_claim_payment: {
+        Args: { p_bill: string; p_reason: string }
+        Returns: undefined
+      }
+      unlock_tally_export: {
+        Args: { p_export: string; p_reason: string }
+        Returns: number
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const

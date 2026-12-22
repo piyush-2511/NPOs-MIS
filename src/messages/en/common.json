@@ -1,0 +1,107 @@
+{
+  "nav": {
+    "home": {
+      "title": "Home"
+    },
+    "program": {
+      "title": "Program",
+      "overview": "Overview",
+      "programs": "Programs and Projects",
+      "beneficiaries": "Beneficiaries",
+      "services": "Services",
+      "activities": "Activity",
+      "batches": "Batch",
+      "assessments": "Assessment",
+      "externalPrograms": "Schemes and partners",
+      "indicators": "Indicators",
+      "milestones": "Milestones",
+      "reports": "Reports",
+      "servicesScheduled": "Scheduled",
+      "servicesAvailed": "Availed",
+      "servicesSessions": "Sessions",
+      "servicesProviders": "Providers",
+      "assessmentTools": "Tools",
+      "followUps": "Follow-ups"
+    },
+    "media": {
+      "title": "Field media",
+      "upload": "Upload",
+      "gallery": "Gallery",
+      "storage": "Storage"
+    },
+    "admin": {
+      "title": "Admin",
+      "users": "Users",
+      "roles": "Roles and Permissions",
+      "positions": "Positions",
+      "activityLogs": "Activity log",
+      "billing": "Billing",
+      "supportAccess": "Support access",
+      "servicesCatalogue": "Services catalogue",
+      "places": "Places",
+      "activityTypes": "Activity types",
+      "problemThemes": "Problem themes",
+      "branches": "Branches",
+      "organisation": "Organisation",
+      "parameters": "Organisation Parameters",
+      "parametersBeneficiary": "Beneficiary Parameters",
+      "parametersLists": "Dropdown Lists",
+      "parametersNumbering": "Numbering",
+      "departments": "Departments",
+      "flashUpdates": "Flash Updates"
+    },
+    "finance": {
+      "title": "Finance",
+      "dashboard": "Dashboard",
+      "entries": "Income and Expenses",
+      "review": "Review",
+      "claims": "Expense Claims",
+      "budgets": "Program Budgets",
+      "reports": "Finance Reports",
+      "tally": "Tally Export",
+      "categories": "Categories",
+      "sources": "Payment Sources",
+      "settings": "Finance Settings"
+    }
+  },
+  "shell": {
+    "mainNav": "Main navigation",
+    "skipToContent": "Skip to content",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "closePanel": "Close panel",
+    "language": "Language",
+    "theme": "Colour theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "Same as device",
+    "breadcrumb": "Breadcrumb",
+    "soon": "Soon",
+    "homeLink": "Home",
+    "branch": "Branch : {name}",
+    "toggleMenu": "Show or hide the menu"
+  },
+  "errors": {
+    "title": "Something went wrong",
+    "body": "The page could not load. Check your internet connection and try again.",
+    "retry": "Try again",
+    "home": "Go to the home page",
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "This address does not match a page. Check the link or use the menu."
+  },
+  "home": {
+    "welcome": "Welcome, {name}",
+    "modules": "Your modules",
+    "noModules": "No module is switched on for you yet. Ask your admin to choose your modules.",
+    "updates": "Updates for today",
+    "about": {
+      "program": "People, services, batches and camps",
+      "finance": "Income, expenses, claims and budgets",
+      "marketing": "Campaigns, posts and photos",
+      "hr": "Staff, attendance and leave",
+      "fundraising": "Donors, donations and receipts",
+      "governance": "Board, meetings and compliance",
+      "admin": "Your NGO, users and settings"
+    }
+  }
+}

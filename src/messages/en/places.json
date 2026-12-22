@@ -1,0 +1,72 @@
+{
+  "close": "Close",
+  "levels": {
+    "state": "State / UT",
+    "district": "District",
+    "block": "Block",
+    "panchayat": "Gram panchayat",
+    "village": "Village"
+  },
+  "picker": {
+    "search": "Search {level}",
+    "results": "Matching places",
+    "orPick": "Or choose step by step:",
+    "choose": "Choose…",
+    "none": "Nothing listed",
+    "change": "Change place"
+  },
+  "suggest": {
+    "open": "{level} not listed? Suggest it",
+    "title": "Suggest a {level}",
+    "intro": "Under {parent}. An admin will add it or match it to an existing name.",
+    "name": "Name in English",
+    "nameHi": "Name in Hindi",
+    "note": "Note for the admin",
+    "send": "Send suggestion",
+    "sent": "Suggestion sent"
+  },
+  "warning": {
+    "exists": "“{name}” is already in the list.",
+    "similar": "Did you mean “{name}”? It is already in the list.",
+    "use": "Use {name}"
+  },
+  "admin": {
+    "crumb": "Admin",
+    "title": "Places",
+    "intro": "Approve village names staff suggested, or merge them with the government directory name.",
+    "pending": "Suggestions waiting ({n})",
+    "noneTitle": "No suggestions waiting",
+    "noneBody": "When staff suggest a missing place, it appears here.",
+    "by": "Suggested by {name} on {date}",
+    "similar": "Possibly the same as:",
+    "merge": "Same place",
+    "approve": "Add as new",
+    "reject": "Reject",
+    "approved": "Place added",
+    "merged": "Saved as another spelling",
+    "rejected": "Suggestion rejected",
+    "own": "Your added places",
+    "ownIntro": "Places your organisation added beyond the government directory.",
+    "ownNone": "None yet.",
+    "rename": "Rename {name}",
+    "renamed": "Renamed",
+    "save": "Save"
+  },
+  "errors": {
+    "unauthenticated": "Please sign in again.",
+    "forbidden": "You do not have permission to do this.",
+    "noOrganisation": "Choose an organisation first.",
+    "invalid": "Some details need fixing.",
+    "notFound": "Place not found.",
+    "conflict": "This name is already listed here.",
+    "generic": "Something went wrong. Please try again.",
+    "readOnly": "Your organisation is read-only until the invoice is paid.",
+    "notInPlan": "Not part of your plan.",
+    "nameShort": "Name is too short.",
+    "tooLong": "Too long.",
+    "tooShort": "Type at least 2 letters.",
+    "levelInvalid": "Choose a level below the parent place.",
+    "mergeTargetRequired": "Choose the place to merge into.",
+    "placeRequired": "Choose a place."
+  }
+}

@@ -1,0 +1,245 @@
+# ImpactOS build phases
+
+How the app's code will be written, in order. The design to follow is [the mock](mockups/impactos-app-mock.html), the technology is in [tech-stack.md](tech-stack.md), and the new database is in [database-plan.md](database-plan.md).
+
+## 1. Where we start
+
+Checked on 18 December 2026: all 112 unit tests pass and the type check is clean. The browser tests, the database tests and a live Supabase project were not run.
+
+**The database starts from scratch.** The old SQL doesn't match the mock, so old pages need to be connected to new tables or rebuilt in their phase.
+
+| Module in the mock | Code today | Work left |
+|---|---|---|
+| Sign-in, users, roles, branches | Built for the old tables | Connect to the new tables, our own Google sign-in, modules per person |
+| Menu, layout, design | Built in an older design | Change to the mock |
+| Program | Pages built for the old tables | Rebuild on the new tables, reusing parts |
+| Marketing | Upload and gallery built for the old tables | Connect to the new tables, then review, storage, calendar, stories |
+| Finance | Nothing here; logic is in Accounts-Recorder | Build |
+| Fundraising | Nothing | Build |
+| Human Resources | Nothing | Build |
+| Governance | Nothing | Build |
+| Super dashboard | Built in an older design | Later |
+
+## 2. Rules for every phase
+
+**Each feature uses the same files,** as the project does now:
+
+```
+supabase/migrations/00NN_name.sql        tables, security rules, database functions
+supabase/tests/00NN_name.test.sql        proves one NGO can't see another's data
+src/features/<feature>/schema.ts         form rules
+src/features/<feature>/queries.ts        reading data
+src/features/<feature>/actions.ts        saving data, with permission checks
+src/features/<feature>/components/       tables, forms, dialogs
+src/app/(app)/<module>/<page>/page.tsx   the page
+src/messages/en/<module>.json            English text
+src/messages/hi/<module>.json            Hindi text
+src/config/modules.ts                    switches the page on in the menu
+tests/unit, tests/e2e                    calculations and full journeys
+```
+
+**A part is finished when:**
+1. It matches the mock on desktop and phone, in light and dark.
+2. Type check, lint, language check and all tests pass.
+3. The database test proves that another NGO, and a person without the module, can't read or change the data.
+4. You have tried it and said yes.
+
+**Other rules**
+- Build one part at a time, such as 3A, then 3B. Each part is one reviewable change.
+- A migration that has been applied is never edited. A new one is added.
+- A menu item appears only when its page works.
+- Sample data only, until the go-live checks in phase 10 are done.
+
+## 3. The phases at a glance
+
+| Phase | What you get | Depends on |
+|---|---|---|
+| **0. Set-up** | Your accounts and the new database foundation | Your accounts |
+| **1. Sign-in and staff access** | Google sign-in, invite staff, choose their modules | 0 |
+| **2. Design and menu** | The mock's look, menu, top bar and Admin pages | 1 |
+| **3. Finance** | Entries, claims, budgets, reports, Tally | 2 |
+| **4. Program** | All Program pages on the new tables | 2 |
+| **5. Fundraising** | Donors, donations, receipts | 3 |
+| **6. Marketing** | Photo review, storage, calendar, stories | 4 |
+| **7. Human Resources** | Employees, induction, attendance, leave, payroll | 3 |
+| **8. Governance** | Board, meetings, policies, filings, readiness | 2 |
+| **9. Home and dashboards** | Design 3 with the impact carousel, and all charts | 3 to 8 |
+| **10. Go-live** | Security check, backups, hosting, real data | The modules you want to launch |
+| **11. Clients** | Super dashboard, plans, client addresses | 10 |
+
+You can go live before every module is finished. For example, do phase 10 after phase 5 and launch with Program, Finance and Fundraising.
+
+---
+
+## Phase 0. Set-up
+
+| Part | Work | Files |
+|---|---|---|
+| 0A | You create the Supabase, R2, Google and Resend accounts and fill in the keys | `.env.local` (yours, never shared) |
+| 0B | Sign-up, NGO set-up, sign-in, password reset and invitations on the new tables; full-access admins also enter a code sent by email (done and tested; not committed) | `src/features/auth/actions.ts`, `src/lib/auth/service-error.ts`, `src/messages/*/auth.json`, its test |
+| 0C | Replace the old SQL with the new foundation tables and their tests | `supabase/migrations/0001_helpers.sql` to `0007_beneficiaries.sql` (done: applied to `impactos-dev`, 98 checks pass) |
+| 0D | Hide pages that still need the old tables, and create new database types (done: a page opens once it is marked `built`; old pages use `src/lib/legacy/` until they are reconnected) | `src/config/modules.ts`, `src/proxy.ts`, `src/lib/supabase/database.types.ts` |
+| 0E | Add a sample NGO and staff | `supabase/seed.sql`, `scripts/seed-demo.ts` |
+
+**Done when:** you can sign up, create an NGO and sign in on the new database.
+
+## Phase 1. Sign-in and staff access
+
+| Part | Work | Main files |
+|---|---|---|
+| 1A | Our own Google sign-in, with a Supabase session | `src/lib/auth/google.ts`, `src/app/api/auth/google/start/route.ts`, `src/app/api/auth/google/callback/route.ts`, `GoogleButton.tsx` |
+| 1B | Modules for each person, checked in the database and on the server (done) | `src/lib/authz/`, `src/lib/actions/action.ts` |
+| 1C | Admin, Users: invite by email, add someone without email, choose role, modules and branches, switch off, reset password (done and tested; not committed) | `0008_staff_access.sql`, `src/features/staff/`, `src/app/(app)/admin/users/page.tsx` |
+| 1D | "Not switched on for you" page (done) | `src/app/(app)/no-access/page.tsx` |
+
+**Done when:** a person with only Finance sees only Finance, even if they type another page's address.
+
+## Phase 2. Design and menu
+
+| Part | Work | Main files |
+|---|---|---|
+| 2A | Colours, font and theme from the mock (done) | `src/app/globals.css`, `src/components/ui/` |
+| 2B | Side menu that opens one module at a time, the top bar, and the sign-in screen (done) | `src/config/modules.ts`, `src/components/shell/`, `src/app/(auth)/layout.tsx` |
+| 2C | Shared list page, search box, side panel and form style (done). The form in steps is made in phase 4, where it is first used | `src/components/patterns/` (`DataTable`, `PageHead`, `SearchForm`, `SidePanel`, `Form`) |
+| 2D | Flash updates icon and its Admin page (done) | `0009_admin_pages.sql`, `src/features/flash-updates/` |
+| 2E | Admin: organisation details, branches, departments, roles, and the parameters pages where the admin sets types, lists, fields, tabs and numbering (done) | `src/features/organisation/`, `src/features/roles/`, `src/features/parameters/` |
+| 2F | Simple Home with module tiles, replaced in phase 9 (done) | `src/app/(app)/home/page.tsx`, `src/features/home/` |
+
+Left for later: the NGO's logo (needs file upload, phase 4) and receipt numbers (donations).
+
+**Done when:** sign-in, Home and the Admin pages work in the new design.
+
+## Phase 3. Finance
+
+Logic comes from Accounts-Recorder. Every table gets an organisation ID and security tests.
+
+| Part | Work | Main files |
+|---|---|---|
+| 3A | Categories, payment sources, finance settings, and a basic program list | `0010_programs.sql`, `0011_finance_setup.sql`, `src/features/finance-setup/` |
+| 3B | Income and expenses, bills, review and approval, duplicate and missing-bill checks | `0012_finance_entries.sql`, `src/features/finance-entries/` |
+| 3C | Expense claims: claim, supervisor, admin, pay, send back | `0013_expense_claims.sql`, `src/features/claims/` |
+| 3D | Program budgets, heads and utilisation report | `0014_budgets.sql`, `src/features/budgets/` |
+| 3E | Reports, with Excel, CSV and PDF | `0015_finance_reports.sql`, `src/features/finance-reports/` |
+| 3F | Tally export, locking, unlocking, voucher numbers | `0016_tally_export.sql`, `src/features/tally/`, `src/lib/finance/tally.ts` |
+| 3G | Finance dashboard | `src/features/finance-dashboard/`, `src/app/(app)/finance/page.tsx` |
+
+**State on 20 December 2026:** 3A to 3G are built and tested on `impactos-dev`, not committed. A claim was taken from bill to payment to report to Tally file in a real browser. For the same 400 sample entries, the Tally files have the same contents as those of Accounts-Recorder.
+
+- **Not tried:** importing a file into a real Tally Prime company.
+- **Bills in Cloudflare R2:** tested on 22 December 2026. Bills go straight from the browser to the bucket and open through short-lived addresses. Files saved on the computer before then still open while developing. The live address must be added to the bucket's CORS policy.
+- **Left for later:** emails about claims (people get a notice under the bell), and deleting a whole NGO, which must remove claims and entries before files.
+
+Entries keep a link to where they came from, so donations, claims, salaries and fees can add entries later without changing the tables.
+
+**Done when:** a claim goes from bill to payment to report to Tally file, and the totals match Accounts-Recorder for the same sample data.
+
+## Phase 4. Program
+
+The old pages can't be used as they are, because their tables don't match. Useful parts are kept.
+
+| Part | Work | Main files |
+|---|---|---|
+| 4A | Programs list and program page, with money used | `src/features/programs/` |
+| 4B | Beneficiaries: individual, school and village, with the full file | `0017_places.sql`, `0018_beneficiary_programs.sql`, `src/features/beneficiaries/` |
+| 4C | Services, sessions, providers, and the batch tables they need | `0019_batches.sql`, `0020_services.sql`, `src/features/services/` |
+| 4D | Batches and their services, sessions and assessments | `0021_assessments.sql`, `src/features/batches/`, `assessments/` |
+| 4E | Camps and external programs | `0022_camps_external.sql`, `src/features/camps/`, `external-programs/` |
+| 4F | Goal sheets | `0023_goals.sql`, `src/features/goal-sheets/` |
+| 4G | Placement: recruiters and opportunities | `0024_placement.sql`, `src/features/placement/` |
+| 4H | Program reports and three dashboards | `0025_program_reports.sql`, `src/features/program-reports/`, `program-dashboards/` |
+
+Indicators, milestones, case notes and follow-ups were in the old app but aren't in the mock. They're left out, and can be added later.
+
+**Done when:** a beneficiary can be registered, given a service and found in a report.
+
+## Phase 5. Fundraising
+
+| Part | Work | Main files |
+|---|---|---|
+| 5A | Donors: list, form, file, tags | `0026_donors.sql`, `src/features/donors/` |
+| 5B | Donations, other currencies, status changes, automatic Finance entry | `0027_donations.sql`, `src/features/donations/` |
+| 5C | Numbered PDF receipts in Hindi and English, sent by email | `0028_receipts.sql`, `src/lib/pdf/DonationReceipt.tsx`, `src/lib/email/templates/` |
+| 5D | Non-financial donations, donor to beneficiary links, engagement | `0029_donor_links.sql`, `src/features/in-kind/`, `donor-links/`, `engagements/` |
+| 5E | Donation summary and donor reports | `src/features/donor-reports/` |
+
+**Done when:** a donation gives a correct receipt and one Finance entry. Your CA must approve the receipt wording before real use.
+
+## Phase 6. Marketing
+
+Logic comes from Storage-Manager.
+
+| Part | Work | Main files |
+|---|---|---|
+| 6A | Upload and gallery in the mock's design | `0030_photos.sql`, `src/features/field-media/` |
+| 6B | Photo review: approve, reject with a reason, many at once | `src/features/photo-review/` |
+| 6C | Storage use, limits, trash for 30 days | `0031_media_storage.sql`, `src/features/media-storage/`, a daily job |
+| 6D | Content calendar | `0032_content_posts.sql`, `src/features/content-calendar/` |
+| 6E | Stories and campaigns | `0033_stories.sql`, `src/features/stories/` |
+| 6F | Marketing dashboard and "Show on Home" | `src/features/marketing-dashboard/` |
+
+**Done when:** a photo without consent, or one that shows children, can't be used in a post, story or on Home.
+
+## Phase 7. Human Resources
+
+| Part | Work | Main files |
+|---|---|---|
+| 7A | Employees, papers, ID card. Bank and ID numbers are encrypted, and salary has its own permission | `0034_employees.sql`, `src/features/employees/` |
+| 7B | Induction in 9 steps, with save and continue, and app login at the end | `0035_inductions.sql`, `src/features/inductions/` |
+| 7C | Holidays, leave types, leave requests and balances | `0036_leave.sql`, `src/features/leave/` |
+| 7D | Attendance and monthly register | `0037_attendance.sql`, `src/features/attendance/` |
+| 7E | Payroll, payslips, Finance entry | `0038_payroll.sql`, `src/features/payroll/`, `src/lib/hr/payroll.ts` |
+| 7F | Volunteers, activities, assessments | `0039_volunteers.sql`, `src/features/volunteers/` |
+| 7G | HR dashboard | `src/features/hr-dashboard/` |
+
+**Done when:** a new person goes from induction to first payslip. Your CA must confirm PF, ESI and TDS rules before real payroll.
+
+## Phase 8. Governance
+
+| Part | Work | Main files |
+|---|---|---|
+| 8A | Board and association members | `0040_board_members.sql`, `src/features/board/`, `association-members/` |
+| 8B | Meetings, attendance, minutes, resolutions | `0041_meetings.sql`, `src/features/meetings/`, `resolutions/` |
+| 8C | Policies and declarations | `0042_policies.sql`, `src/features/policies/` |
+| 8D | Registrations, filings, reminder emails | `0043_compliance.sql`, `src/features/registrations/`, `filings/`, a daily job |
+| 8E | NGO readiness and overview | `0044_readiness.sql`, `src/features/readiness/`, `governance-overview/` |
+
+**Done when:** signed minutes can't be changed, and an overdue filing shows on the overview.
+
+## Phase 9. Home and dashboards
+
+| Part | Work | Main files |
+|---|---|---|
+| 9A | Impact carousel with approved photos | `src/features/home/components/ImpactCarousel.tsx` |
+| 9B | Finance box and module boxes, only for modules the person has | `src/features/home/` |
+| 9C | Overview dashboard | `0045_home_dashboard.sql`, `src/features/dashboard/` |
+| 9D | Search across all modules | `src/features/search/` |
+
+**Done when:** every number on Home matches its module page.
+
+## Phase 10. Go-live
+
+| Part | Work |
+|---|---|
+| 10A | Try to break access between NGOs, branches and modules; fix what is found |
+| 10B | Check speed on a cheap phone and a slow connection |
+| 10C | Choose the hosting: Vercel Pro, or the Cloudflare trial |
+| 10D | Create the production accounts, domain and email |
+| 10E | Nightly backups and one practised restore |
+| 10F | Import Ambedkar Foundation's data and check the totals |
+| 10G | Privacy notice, terms and short Hindi guides |
+
+**Done when:** Ambedkar Foundation uses it for one full month without Excel for the launched modules.
+
+## Phase 11. Clients
+
+Super dashboard in the new design, Starter, Growth and Premium plans, switching modules on for each client, billing, support, and `orgname.theimpactos.in`. Some old code can be reused. It gets its own plan when phase 10 is done.
+
+## 4. How we work on each part
+
+1. You say "start 3A".
+2. I write the database file and its tests, then the form rules, saving, pages and text.
+3. I run the checks and compare the page with the mock.
+4. You try it on your computer.
+5. After your yes, I commit it, and we go to the next part.
+
+Migration numbers may shift if a part needs an extra one.
