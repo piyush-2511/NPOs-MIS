@@ -11,6 +11,7 @@ import { getPermissions, orgModules } from '@/lib/authz/can';
 import { hasPermission } from '@/lib/authz/permissions';
 import { LanguageSwitch } from '@/components/shell/LanguageSwitch';
 import { PermissionsProvider } from '@/hooks/useCan';
+import { myEmployee } from '@/features/employees/queries';
 import { NotificationBell } from '@/features/notifications/components/NotificationBell';
 import { FlashUpdatesButton } from '@/features/flash-updates/components/FlashUpdatesButton';
 import { myFlashUpdates } from '@/features/flash-updates/queries';
@@ -39,6 +40,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
     myFlashUpdates(active.organization.id),
     getLocale(),
   ]);
+  const staff = modules.includes('hr') ? await myEmployee(active) : null;
   const when = Object.fromEntries(
     notes.items.map((n) => [n.id, formatDate(n.createdAt, locale === 'hi' ? 'hi' : 'en')]),
   );
@@ -56,7 +58,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
           <>
             {notes.items.length > 0 && <NotificationBell items={notes.items} unread={notes.unread} when={when} />}
             <FlashUpdatesButton updates={updates} canManage={hasPermission(permissions, 'admin.flash_updates')} />
-            <UserMenu name={name} detail={isUsername ? active.role.name : (user.email ?? '')} claims={modules.includes('finance')} />
+            <UserMenu name={name} detail={isUsername ? active.role.name : (user.email ?? '')} claims={modules.includes('finance')} work={!!staff} />
           </>
         }
       >

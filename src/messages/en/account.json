@@ -46,7 +46,8 @@
     "open": "Account menu",
     "account": "My account",
     "signOut": "Sign out",
-    "claims": "My expense claims"
+    "claims": "My expense claims",
+    "work": "My work"
   },
   "home": {
     "title": "Home",

@@ -5,6 +5,8 @@ import { USERNAME_RE } from '@/lib/auth/username';
 const uuid = z.string().uuid('invalid');
 const locale = z.enum(['en', 'hi']);
 
+/** Set when the login is made for someone in the staff list. */
+const employeeId = uuid.nullish().transform((v) => v ?? null);
 const access = {
   roleId: z.string().uuid('roleRequired'),
   modules: z.array(z.string().max(40)).max(20),
@@ -14,11 +16,12 @@ const access = {
   departmentId: uuid.nullable(),
 };
 
-export const inviteSchema = z.object({ email: z.string().trim().toLowerCase().email('emailInvalid').max(254, 'emailInvalid'), locale, ...access });
+export const inviteSchema = z.object({ email: z.string().trim().toLowerCase().email('emailInvalid').max(254, 'emailInvalid'), locale, employeeId, ...access });
 export const usernameStaffSchema = z.object({
   fullName: z.string().trim().min(2, 'nameShort').max(120, 'nameLong'),
   username: z.string().trim().toLowerCase().regex(USERNAME_RE, 'usernameInvalid'),
   locale,
+  employeeId,
   ...access,
 });
 export const staffAccessSchema = z.object({ memberId: uuid, ...access });

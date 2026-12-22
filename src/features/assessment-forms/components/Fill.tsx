@@ -30,8 +30,11 @@ function readAnswers(questions: Question[], fd: FormData) {
 }
 
 /** Fills in one assessment form, or changes one already filled in. */
-export function AssessmentForm({ templates, template, questions, fixed, batches, saved, today }: {
-  templates: Template[]; template: Template | null; questions: Question[]; fixed?: Chosen | null; batches: { id: string; name: string; branch_id: string; active: boolean }[];
+type Volunteer = { id: string; name: string; active: boolean };
+export type AssessmentBase = '/program/assessments' | '/hr/volunteer-assessments';
+
+export function AssessmentForm({ templates, template, questions, fixed, batches, volunteers = [], base = '/program/assessments', saved, today }: {
+  templates: Template[]; template: Template | null; questions: Question[]; fixed?: Chosen | { kind: 'volunteer'; id: string; name: string } | null; volunteers?: Volunteer[]; base?: AssessmentBase; batches: { id: string; name: string; branch_id: string; active: boolean }[];
   saved?: { assessment: AssessmentRow; answers: Record<string, unknown> }; today: string;
 }) {
   const t = useTranslations('work.assess');
@@ -58,9 +61,9 @@ export function AssessmentForm({ templates, template, questions, fixed, batches,
       <Form
         error={error}
         onSubmit={(v, fd) => save(() => saveAssessmentAction({
-          id: saved?.assessment.id, template_id: template?.id, for: v.for as 'beneficiary' | 'batch' | undefined, who: v.who ? String(v.who) : undefined,
+          id: saved?.assessment.id, template_id: template?.id, for: v.for as 'beneficiary' | 'batch' | 'volunteer' | undefined, who: v.who ? String(v.who) : undefined,
           assessed_on: String(v.assessed_on), note: String(v.note ?? ''), answers: readAnswers(shown, fd),
-        }), (id) => { toast.success(t('saved')); router.push(`/program/assessments/${id}`); })}
+        }), (id) => { toast.success(t('saved')); router.push(`${base}/${id}`); })}
       >
         <FormSection title={t('about')}>
           <FormGrid>
@@ -68,7 +71,13 @@ export function AssessmentForm({ templates, template, questions, fixed, batches,
               <SelectField name="template_pick" label={t('tool')} required options={templates.filter((x) => x.active && (!fixed || x.applies_to === fixed.kind)).map((x) => ({ value: x.id, label: `${x.name} (v${x.version})` }))}
                 empty={tc('choose')} value={template?.id ?? ''} onChange={(e) => choose(e.target.value)} />
             )}
-            {template && (fixed
+            {template && (fixed?.kind === 'volunteer' || template.applies_to === 'volunteer' ? (
+              <>
+                <input type="hidden" name="for" value="volunteer" />
+                {fixed ? <><input type="hidden" name="who" value={fixed.id} /><TextField name="who_name" label={t('for.volunteer')} value={fixed.name} readOnly /></>
+                  : <SelectField name="who" label={t('for.volunteer')} required options={volunteers.filter((x) => x.active).map((x) => ({ value: x.id, label: x.name }))} empty={tc('choose')} error={fields.who} />}
+              </>
+            ) : fixed
               ? <WhoPicker fixed={fixed} batches={[]} />
               : template.applies_to === 'beneficiary'
                 ? <WhoPicker batches={[]} allowBatch={false} error={fields.who} />
@@ -126,13 +135,13 @@ export function AssessmentForm({ templates, template, questions, fixed, batches,
   );
 }
 
-export function AssessmentList({ canAdd, ...table }: { rows: AssessmentRow[]; total: number; page: number; pageSize: number; sort: { key: string; dir: 'asc' | 'desc' } | null; canAdd: boolean }) {
+export function AssessmentList({ canAdd, base = '/program/assessments', ...table }: { base?: AssessmentBase; rows: AssessmentRow[]; total: number; page: number; pageSize: number; sort: { key: string; dir: 'asc' | 'desc' } | null; canAdd: boolean }) {
   const t = useTranslations('work.assess');
   const locale = useLocale() as Locale;
-  const who = (a: AssessmentRow) => a.beneficiary?.name ?? a.batch?.name ?? '';
+  const who = (a: AssessmentRow) => a.beneficiary?.name ?? a.batch?.name ?? a.volunteer?.name ?? '';
   const columns: Column<AssessmentRow>[] = [
-    { key: 'assessed_on', label: t('assessedOn'), cell: (a) => <Link href={`/program/assessments/${a.id}`}>{formatDate(a.assessed_on, locale)}</Link>, sortable: true, locked: true },
-    { key: 'name', label: t('name'), cell: (a) => (a.beneficiary ? <Link href={`/program/beneficiaries/${a.beneficiary.id}?tab=assessments`}>{a.beneficiary.name}</Link> : <span>{a.batch?.name} <Badge tone="info">{t('for.batch')}</Badge></span>) },
+    { key: 'assessed_on', label: t('assessedOn'), cell: (a) => <Link href={`${base}/${a.id}`}>{formatDate(a.assessed_on, locale)}</Link>, sortable: true, locked: true },
+    { key: 'name', label: t('name'), cell: (a) => (a.volunteer ? <Link href={`/hr/volunteers/${a.volunteer.id}`}>{a.volunteer.name}</Link> : a.beneficiary ? <Link href={`/program/beneficiaries/${a.beneficiary.id}?tab=assessments`}>{a.beneficiary.name}</Link> : <span>{a.batch?.name} <Badge tone="info">{t('for.batch')}</Badge></span>) },
     { key: 'tool', label: t('tool'), cell: (a) => a.template?.name },
     { key: 'version', label: t('version'), cell: (a) => a.template?.version },
   ];
@@ -140,7 +149,7 @@ export function AssessmentList({ canAdd, ...table }: { rows: AssessmentRow[]; to
     <DataTable
       {...table} columns={columns} rowKey={(a) => a.id} viewKey="assessments" empty={t('none')}
       mobileTitle={who} mobileSubtitle={(a) => `${formatDate(a.assessed_on, locale)} · ${a.template?.name ?? ''}`}
-      toolbar={canAdd && <Button asChild><Link href="/program/assessments/new" className="no-underline">{t('fill')}</Link></Button>}
+      toolbar={canAdd && <Button asChild><Link href={`${base}/new`} className="no-underline">{t('fill')}</Link></Button>}
     />
   );
 }

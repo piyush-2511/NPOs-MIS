@@ -28,11 +28,11 @@ export default async function NewAssessmentPage({ searchParams }: { searchParams
     whoId && UUID.test(whoId) ? whoIs(org, kind, whoId) : null, serviceChoices(me, locale), getTranslations('work.assess'), getTranslations('admin'),
   ]);
   // A form for the other kind, or one switched off, is not offered.
-  const template = chosen && chosen.template.active && (!fixed || chosen.template.applies_to === fixed.kind) ? chosen : null;
+  const template = chosen && chosen.template.active && chosen.template.applies_to !== 'volunteer' && (!fixed || chosen.template.applies_to === fixed.kind) ? chosen : null;
   return (
     <>
       <PageHead home={tc('home')} trail={[{ label: t('crumb') }, { label: t('title'), href: '/program/assessments' }]} title={t('fill')} />
-      <AssessmentForm templates={templates} template={template?.template ?? null} questions={template?.questions ?? []} fixed={fixed} batches={choices.batches} today={todayIST()} />
+      <AssessmentForm templates={templates.filter((x) => x.applies_to !== 'volunteer')} template={template?.template ?? null} questions={template?.questions ?? []} fixed={fixed} batches={choices.batches} today={todayIST()} />
     </>
   );
 }

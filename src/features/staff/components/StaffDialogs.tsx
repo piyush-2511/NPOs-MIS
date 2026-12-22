@@ -69,7 +69,10 @@ export function DevLink({ url }: { url: string }) {
   );
 }
 
-export function InviteDialog({ options }: { options: StaffOptions }) {
+/** `employee` makes the login for someone in the staff list, so the two are connected once the person joins. */
+type ForEmployee = { id: string; name: string; email: string | null };
+
+export function InviteDialog({ options, employee }: { options: StaffOptions; employee?: ForEmployee }) {
   const t = useTranslations('admin');
   const locale = useLocale();
   const { pending, error, fields, save, clear } = useSave();
@@ -100,14 +103,14 @@ export function InviteDialog({ options }: { options: StaffOptions }) {
             pending={pending}
             label={t('staff.sendInvite')}
             onSubmit={(fd) =>
-              save(() => inviteStaffAction({ email: fd.get('email'), locale: fd.get('locale'), ...access }), (d) => {
+              save(() => inviteStaffAction({ email: fd.get('email'), locale: fd.get('locale'), employeeId: employee?.id, ...access }), (d) => {
                 toast.success(t('staff.invited', { email: d.email }));
                 if (d.devLink) setDevLink(d.devLink);
                 else setOpen(false);
               })
             }
           >
-            <TextField name="email" type="email" label={t('fields.email')} error={fields.email} />
+            <TextField name="email" type="email" label={t('fields.email')} defaultValue={employee?.email ?? undefined} error={fields.email} />
             <AccessFields value={access} onChange={setAccess} options={options} errors={fields} />
             <LanguageField label={t('fields.emailLanguage')} value={locale} />
           </FormShell>
@@ -117,19 +120,19 @@ export function InviteDialog({ options }: { options: StaffOptions }) {
   );
 }
 
-export function UsernameDialog({ options, loginUrl }: { options: StaffOptions; loginUrl: string }) {
+export function UsernameDialog({ options, loginUrl, employee }: { options: StaffOptions; loginUrl: string; employee?: ForEmployee }) {
   const t = useTranslations('admin');
   const { pending, error, fields, save, clear } = useSave();
   const [open, setOpen] = useState(false);
   const [access, setAccess] = useState<AccessInput>(() => startingAccess(options));
-  const [name, setName] = useState('');
+  const [name, setName] = useState(employee?.name ?? '');
   const [typed, setTyped] = useState<string | null>(null);
   const [slip, setSlip] = useState<SlipData | null>(null);
   const username = typed ?? normalizeUsername(name).replace(/[^a-z0-9.]/g, '').slice(0, 30);
 
   function change(o: boolean) {
     setOpen(o);
-    setName('');
+    setName(employee?.name ?? '');
     setTyped(null);
     setSlip(null);
     clear();
@@ -151,7 +154,7 @@ export function UsernameDialog({ options, loginUrl }: { options: StaffOptions; l
             pending={pending}
             label={t('staff.createLogin')}
             onSubmit={(fd) =>
-              save(() => createUsernameStaffAction({ fullName: name, username, locale: fd.get('locale'), ...access }), (d) => setSlip({ ...d, loginUrl }))
+              save(() => createUsernameStaffAction({ fullName: name, username, locale: fd.get('locale'), employeeId: employee?.id, ...access }), (d) => setSlip({ ...d, loginUrl }))
             }
           >
             <TextField name="fullName" label={t('fields.fullName')} value={name} onChange={(e) => setName(e.target.value)} error={fields.fullName} />

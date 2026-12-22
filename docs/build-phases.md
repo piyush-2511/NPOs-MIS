@@ -214,21 +214,33 @@ Not tried: the nightly job that empties the trash (it needs Inngest on the live 
 | 7B | Induction in 9 steps, with save and continue, and app login at the end | `0035_inductions.sql`, `src/features/inductions/` |
 | 7C | Holidays, leave types, leave requests and balances | `0036_leave.sql`, `src/features/leave/` |
 | 7D | Attendance and monthly register | `0037_attendance.sql`, `src/features/attendance/` |
-| 7E | Payroll, payslips, Finance entry | `0038_payroll.sql`, `src/features/payroll/`, `src/lib/hr/payroll.ts` |
+| 7E | Payroll, payslips, Finance entry | `0038_payroll.sql`, `src/features/payroll/`, `src/app/api/payslips/`, `src/lib/pdf/templates/Payslip.tsx` |
 | 7F | Volunteers, activities, assessments | `0039_volunteers.sql`, `src/features/volunteers/` |
-| 7G | HR dashboard | `src/features/hr-dashboard/` |
+| 7G | HR dashboard, and "My work" for every employee: own leave, attendance and payslips | `0040_hr_people.sql`, `src/features/hr-dashboard/`, `src/app/(app)/me/` |
 
 **Done when:** a new person goes from induction to first payslip. Your CA must confirm PF, ESI and TDS rules before real payroll.
+
+**Rules**
+
+- The database calculates the payroll, not the page. An approved payroll is locked. To change it, someone puts it back to draft and gives a reason.
+- Days before joining, after leaving, absent days and unpaid leave lower the pay. Days nobody marked count as worked.
+- PF and ESI rates and limits have a start month and are changed in HR Settings. TDS and professional tax are typed for each person; the app does not work them out.
+- Paying happens at your bank. The app records it and writes one expense in Finance. PF, ESI and tax are entered in Finance when you pay them to the offices.
+- An employee sees only their own data in "My work". Salary and bank details need their own permission.
+
+**State on 22 December 2026:** 7A to 7G are built and tested, migrations `0034` to `0040` are on `impactos-dev`. In a real browser, a throwaway NGO took a new person through the 9 steps to an app login, leave, one absent day, a payroll that matched the hand calculation, the Finance entry and an emailed payslip in English and Hindi. The NGO and its files were then deleted. Database tests `0001` to `0009` pass (550 checks), and so do 196 unit tests.
+
+Not tried: a payroll for many people at once, and photos on the ID card.
 
 ## Phase 8. Governance
 
 | Part | Work | Main files |
 |---|---|---|
-| 8A | Board and association members | `0040_board_members.sql`, `src/features/board/`, `association-members/` |
-| 8B | Meetings, attendance, minutes, resolutions | `0041_meetings.sql`, `src/features/meetings/`, `resolutions/` |
-| 8C | Policies and declarations | `0042_policies.sql`, `src/features/policies/` |
-| 8D | Registrations, filings, reminder emails | `0043_compliance.sql`, `src/features/registrations/`, `filings/`, a daily job |
-| 8E | NGO readiness and overview | `0044_readiness.sql`, `src/features/readiness/`, `governance-overview/` |
+| 8A | Board and association members | `0041_board_members.sql`, `src/features/board/`, `association-members/` |
+| 8B | Meetings, attendance, minutes, resolutions | `0042_meetings.sql`, `src/features/meetings/`, `resolutions/` |
+| 8C | Policies and declarations | `0043_policies.sql`, `src/features/policies/` |
+| 8D | Registrations, filings, reminder emails | `0044_compliance.sql`, `src/features/registrations/`, `filings/`, a daily job |
+| 8E | NGO readiness and overview | `0045_readiness.sql`, `src/features/readiness/`, `governance-overview/` |
 
 **Done when:** signed minutes can't be changed, and an overdue filing shows on the overview.
 
@@ -238,7 +250,7 @@ Not tried: the nightly job that empties the trash (it needs Inngest on the live 
 |---|---|---|
 | 9A | Impact carousel with approved photos | `src/features/home/components/ImpactCarousel.tsx` |
 | 9B | Finance box and module boxes, only for modules the person has | `src/features/home/` |
-| 9C | Overview dashboard | `0045_home_dashboard.sql`, `src/features/dashboard/` |
+| 9C | Overview dashboard | `0046_home_dashboard.sql`, `src/features/dashboard/` |
 | 9D | Search across all modules | `src/features/search/` |
 
 **Done when:** every number on Home matches its module page.

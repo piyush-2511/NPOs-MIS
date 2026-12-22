@@ -23,7 +23,7 @@ export default async function AssessmentPage({ params }: { params: Promise<{ id:
   const me = await requirePermission('program.assessment.view');
   const locale = (await getLocale()) as Locale;
   const [saved, canEdit, t, tc] = await Promise.all([getAssessment(me.organization.id, id), can('program.assessment.add'), getTranslations('work.assess'), getTranslations('admin')]);
-  if (!saved) notFound();
+  if (!saved || saved.assessment.volunteer) notFound();
   const form = await getTemplate(me.organization.id, saved.assessment.template_id, locale);
   if (!form) notFound();
   const a = saved.assessment;

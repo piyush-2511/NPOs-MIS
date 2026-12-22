@@ -4,7 +4,7 @@ import type { Membership } from '@/lib/org/active-org';
 import { supabaseServer } from '@/lib/supabase/server';
 import type { ListQuery } from '@/lib/views/filters';
 
-export type Template = { id: string; name: string; version: number; applies_to: 'beneficiary' | 'batch'; description: string | null; active: boolean; questions: { count: number }[] };
+export type Template = { id: string; name: string; version: number; applies_to: 'beneficiary' | 'batch' | 'volunteer'; description: string | null; active: boolean; questions: { count: number }[] };
 export type QuestionKind = 'text' | 'number' | 'date' | 'yes_no' | 'rating' | 'choice';
 export type Question = {
   id: string; label: string; label_hi: string | null; kind: QuestionKind; list_id: string | null; required: boolean; sort: number; active: boolean;
@@ -52,20 +52,26 @@ export async function choiceLists(orgId: string, locale: string) {
 export type AssessmentRow = {
   id: string; template_id: string; assessed_on: string; note: string | null; created_by: string | null;
   template: { name: string; version: number } | null;
-  beneficiary: { id: string; name: string; file_no: string } | null; batch: { id: string; name: string } | null;
+  beneficiary: { id: string; name: string; file_no: string } | null; batch: { id: string; name: string } | null; volunteer: { id: string; name: string; file_no: string } | null;
 };
-const ROW = 'id, template_id, assessed_on, note, created_by, template:assessment_templates(name, version), beneficiary:beneficiaries(id, name, file_no), batch:batches(id, name)';
+const ROW = 'id, template_id, assessed_on, note, created_by, template:assessment_templates(name, version), beneficiary:beneficiaries(id, name, file_no), batch:batches(id, name), volunteer:volunteers(id, name, file_no)';
 const like = (s: string) => `%${s.replace(/[%_\\,()]/g, '')}%`;
 
-export async function listAssessments(me: Membership, q: ListQuery) {
+/** Program lists beneficiaries and batches; with `volunteers` only the assessments of volunteers, for HR. */
+export async function listAssessments(me: Membership, q: ListQuery, volunteers = false) {
   const supabase = await supabaseServer();
   const org = me.organization.id;
   const f = (k: string) => q.filters[k]?.[0];
   let query = supabase.from('assessments').select(ROW, { count: 'exact' }).eq('organization_id', org);
-  for (const k of ['template_id', 'beneficiary_id', 'batch_id'] as const) if (f(k)) query = query.eq(k, f(k)!);
+  query = volunteers ? query.not('volunteer_id', 'is', null) : query.is('volunteer_id', null);
+  for (const k of ['template_id', 'beneficiary_id', 'batch_id', 'volunteer_id'] as const) if (f(k)) query = query.eq(k, f(k)!);
   if (f('for') === 'batch') query = query.not('batch_id', 'is', null);
   if (f('for') === 'beneficiary') query = query.not('beneficiary_id', 'is', null);
-  if (q.q) {
+  if (q.q && volunteers) {
+    const { data: v, error: e } = await supabase.from('volunteers').select('id').eq('organization_id', org).ilike('name', like(q.q)).limit(500);
+    if (e) throw e;
+    query = query.in('volunteer_id', v.map((r) => r.id));
+  } else if (q.q) {
     const [b, x] = await Promise.all([
       supabase.from('beneficiaries').select('id').eq('organization_id', org).ilike('name', like(q.q)).limit(500),
       supabase.from('batches').select('id').eq('organization_id', org).ilike('name', like(q.q)).limit(200),

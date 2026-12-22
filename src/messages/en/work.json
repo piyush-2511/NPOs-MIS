@@ -419,7 +419,8 @@
     "appliesTo": "For",
     "for": {
       "beneficiary": "Beneficiary",
-      "batch": "Batch"
+      "batch": "Batch",
+      "volunteer": "Volunteer"
     },
     "description": "Description",
     "details": "Details",

@@ -4,7 +4,7 @@ import { date, id, name, optional } from '@/lib/forms/zod';
 export const templateSchema = z.object({
   id: id.optional(),
   name: name(2, 120),
-  applies_to: z.enum(['beneficiary', 'batch']),
+  applies_to: z.enum(['beneficiary', 'batch', 'volunteer']),
   description: optional(1000),
   active: z.boolean(),
 });
@@ -26,7 +26,7 @@ export const questionSchema = z.object({
 export const assessmentSchema = z.object({
   id: id.optional(),
   template_id: id.optional(),
-  for: z.enum(['beneficiary', 'batch']).optional(),
+  for: z.enum(['beneficiary', 'batch', 'volunteer']).optional(),
   who: id.optional(),
   assessed_on: date,
   note: optional(2000),

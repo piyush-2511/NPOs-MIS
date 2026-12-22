@@ -2,13 +2,13 @@
 
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { LogOutIcon, ReceiptIndianRupeeIcon, UserIcon } from 'lucide-react';
+import { BriefcaseIcon, LogOutIcon, ReceiptIndianRupeeIcon, UserIcon } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { signOutAction } from '@/features/auth/actions';
 
-/** `claims` shows the person's own expense claims: everyone may claim when their NGO uses Finance. */
-export function UserMenu({ name, detail, claims }: { name: string; detail: string; claims?: boolean }) {
+/** `claims` shows the person's own expense claims: everyone may claim when their NGO uses Finance. `work` shows own leave, attendance and payslips. */
+export function UserMenu({ name, detail, claims, work }: { name: string; detail: string; claims?: boolean; work?: boolean }) {
   const t = useTranslations('account.menu');
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('') || '?';
   return (
@@ -30,6 +30,13 @@ export function UserMenu({ name, detail, claims }: { name: string; detail: strin
             <UserIcon aria-hidden /> {t('account')}
           </Link>
         </DropdownMenuItem>
+        {work && (
+          <DropdownMenuItem asChild>
+            <Link href="/me" className="no-underline">
+              <BriefcaseIcon aria-hidden /> {t('work')}
+            </Link>
+          </DropdownMenuItem>
+        )}
         {claims && (
           <DropdownMenuItem asChild>
             <Link href="/claims" className="no-underline">

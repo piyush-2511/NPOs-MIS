@@ -17,18 +17,21 @@ import { coversRole } from './rules';
 import { inviteSchema, invitationSchema, memberSchema, staffAccessSchema, staffStatusSchema, usernameStaffSchema, type AccessInput } from './schema';
 
 const permission = 'admin.users';
-const done = () => revalidatePath('/admin/users');
+const done = () => {
+  revalidatePath('/admin/users');
+  revalidatePath('/hr', 'layout');
+};
 /** The generated types do not say that these arguments may be empty; the database accepts null. */
 const orNull = (v: string | null) => v as string;
 
 /** Saves an invitation as the signed-in person, so the database refuses any role, module or branch they cannot give. */
-async function addInvitation(ctx: ActionContext, email: string, a: AccessInput): Promise<{ id: string; token: string }> {
+async function addInvitation(ctx: ActionContext, email: string, a: AccessInput, employeeId: string | null): Promise<{ id: string; token: string }> {
   const token = generateInviteToken();
   const { data, error } = await ctx.supabase
     .from('invitations')
     .insert({
       organization_id: ctx.orgId, email, role_id: a.roleId, modules: a.modules, all_branches: a.allBranches,
-      branch_ids: a.branchIds, main_branch_id: a.mainBranchId, department_id: a.departmentId, token_hash: await hashInviteToken(token),
+      branch_ids: a.branchIds, main_branch_id: a.mainBranchId, department_id: a.departmentId, employee_id: employeeId, token_hash: await hashInviteToken(token),
     })
     .select('id').single();
   if (error?.code === '23505') throw new ActionError('alreadyInvited');
@@ -40,12 +43,12 @@ const cancelInvitation = async (ctx: ActionContext, id: string) =>
   must(
     await ctx.supabase.from('invitations').update({ cancelled_at: new Date().toISOString() })
       .eq('id', id).eq('organization_id', ctx.orgId).is('accepted_at', null).is('cancelled_at', null)
-      .select('id, email, role_id, modules, all_branches, branch_ids, main_branch_id, department_id').maybeSingle(),
+      .select('id, email, role_id, modules, all_branches, branch_ids, main_branch_id, department_id, employee_id').maybeSingle(),
   );
 
 /** Emails the link. If the email cannot be sent the invitation is cancelled, so a retry starts clean. */
-async function inviteByEmail(ctx: ActionContext, email: string, locale: 'en' | 'hi', a: AccessInput) {
-  const { id, token } = await addInvitation(ctx, email, a);
+async function inviteByEmail(ctx: ActionContext, email: string, locale: 'en' | 'hi', a: AccessInput, employeeId: string | null) {
+  const { id, token } = await addInvitation(ctx, email, a, employeeId);
   const url = inviteUrl(publicEnv.NEXT_PUBLIC_APP_URL, token);
   const { data: me } = await ctx.supabase.from('profiles').select('full_name').eq('id', ctx.user.id).maybeSingle();
   const org = ctx.org.organization.name;
@@ -64,7 +67,7 @@ async function inviteByEmail(ctx: ActionContext, email: string, locale: 'en' | '
   return { email, devLink: sent.reason === 'no-provider' && process.env.NODE_ENV === 'development' ? url : null };
 }
 
-export const inviteStaffAction = action({ permission, schema: inviteSchema }, async ({ email, locale, ...access }, ctx) => {
+export const inviteStaffAction = action({ permission, schema: inviteSchema }, async ({ email, locale, employeeId, ...access }, ctx) => {
   const emails = must(await ctx.supabase.rpc('staff_emails', { p_org: ctx.orgId }));
   if (emails.some((e) => e.email?.toLowerCase() === email)) throw new ActionError('invalid', undefined, { email: 'alreadyMember' });
   // An expired invitation would block a new one to the same address.
@@ -72,7 +75,7 @@ export const inviteStaffAction = action({ permission, schema: inviteSchema }, as
     await ctx.supabase.from('invitations').update({ cancelled_at: new Date().toISOString() })
       .eq('organization_id', ctx.orgId).eq('email', email).is('accepted_at', null).is('cancelled_at', null).lt('expires_at', new Date().toISOString()),
   );
-  return inviteByEmail(ctx, email, locale, access);
+  return inviteByEmail(ctx, email, locale, access, employeeId);
 });
 
 /** A new link with the same access. The earlier link stops working. */
@@ -81,7 +84,7 @@ export const resendInvitationAction = action({ permission, schema: invitationSch
   return inviteByEmail(ctx, String(old.email), input.locale, {
     roleId: old.role_id, modules: old.modules, allBranches: old.all_branches, branchIds: old.branch_ids,
     mainBranchId: old.main_branch_id, departmentId: old.department_id,
-  });
+  }, old.employee_id);
 });
 
 export const cancelInvitationAction = action({ permission, schema: invitationSchema }, async (input, ctx) => {
@@ -104,7 +107,7 @@ async function signInAs(email: string, password: string) {
  * A login for someone without email. The new person joins through an invitation made by the admin, so the database
  * checks the admin's rights exactly as for an emailed invitation. The password is returned once, for the slip.
  */
-export const createUsernameStaffAction = action({ permission, schema: usernameStaffSchema }, async ({ fullName, username, locale, ...access }, ctx) => {
+export const createUsernameStaffAction = action({ permission, schema: usernameStaffSchema }, async ({ fullName, username, locale, employeeId, ...access }, ctx) => {
   const role = must(await ctx.supabase.from('roles').select('full_access').eq('id', access.roleId).eq('organization_id', ctx.orgId).maybeSingle());
   // Full access needs a code by email at every sign-in, which this person could not receive.
   if (role.full_access) throw new ActionError('invalid', undefined, { roleId: 'fullAccessNeedsEmail' });
@@ -114,7 +117,7 @@ export const createUsernameStaffAction = action({ permission, schema: usernameSt
   const admin = supabaseAdmin();
   const email = syntheticEmail(username, serverEnv().SYNTHETIC_EMAIL_DOMAIN);
   const password = generatePassword();
-  const invitation = await addInvitation(ctx, email, access);
+  const invitation = await addInvitation(ctx, email, access, employeeId);
   let userId: string | undefined;
   try {
     const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { full_name: fullName, locale } });

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { action, check, must } from '@/lib/actions/action';
+import { hasPermission } from '@/lib/authz/permissions';
 import { ActionError } from '@/lib/actions/errors';
 import type { Json } from '@/lib/supabase/database.types';
 import { assessmentSchema, questionSchema, templateSchema, versionSchema } from './schema';
@@ -46,18 +47,21 @@ export const saveQuestionAction = action({ permission: 'program.assessment.tools
 
 type PgError = { code?: string; hint?: string | null; details?: string | null };
 
-export const saveAssessmentAction = action({ permission: 'program.assessment.add', schema: assessmentSchema }, async (v, ctx) => {
+export const saveAssessmentAction = action({ schema: assessmentSchema }, async (v, ctx) => {
+  // Volunteers are assessed by HR, everyone else by Program. The database checks which form it is.
+  if (!['program.assessment.add', 'hr.volunteer.edit'].some((p) => hasPermission(ctx.permissions, p))) throw new ActionError('forbidden');
   // Every argument is sent, empty ones as null, so the database finds the function.
   const args = {
     p_id: v.id ?? null, p_template: v.template_id ?? null,
-    p_beneficiary: v.for === 'beneficiary' ? (v.who ?? null) : null, p_batch: v.for === 'batch' ? (v.who ?? null) : null,
+    p_beneficiary: v.for === 'beneficiary' ? (v.who ?? null) : null, p_batch: v.for === 'batch' ? (v.who ?? null) : null, p_volunteer: v.for === 'volunteer' ? (v.who ?? null) : null,
     p_on: v.assessed_on, p_note: v.note ?? null, p_answers: v.answers,
   };
-  const res = await ctx.supabase.rpc('save_assessment', args as unknown as { p_answers: Json; p_batch: string; p_beneficiary: string; p_id: string; p_note: string; p_on: string; p_template: string });
+  const res = await ctx.supabase.rpc('save_assessment', args as unknown as { p_answers: Json; p_batch: string; p_beneficiary: string; p_volunteer: string; p_id: string; p_note: string; p_on: string; p_template: string });
   // A wrong answer is shown under its question.
   const e = res.error as PgError | null;
   if (e?.code === 'P0001' && e.details && e.hint) throw new ActionError('invalid', undefined, { [`a_${e.details}`]: e.hint });
   check(res);
   revalidatePath('/program/assessments', 'layout');
+  revalidatePath('/hr', 'layout');
   return res.data as unknown as string;
 });

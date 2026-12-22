@@ -54,7 +54,9 @@
       "parametersNumbering": "Numbering",
       "departments": "Departments",
       "flashUpdates": "Flash Updates",
-      "parametersDonor": "Donor Parameters"
+      "parametersDonor": "Donor Parameters",
+      "parametersEmployee": "Employee Parameters",
+      "parametersVolunteer": "Volunteer Parameters"
     },
     "finance": {
       "title": "Finance",
@@ -89,6 +91,21 @@
       "calendar": "Content Calendar",
       "stories": "Stories and Campaigns",
       "storage": "Storage"
+    },
+    "hr": {
+      "title": "Human Resources",
+      "dashboard": "HR Dashboard",
+      "employees": "Employees",
+      "inductions": "Inductions",
+      "attendance": "Attendance",
+      "leave": "Leave",
+      "payroll": "Payroll",
+      "holidays": "Holidays",
+      "leaveTypes": "Leave Types",
+      "volunteers": "Volunteers",
+      "volunteerActivities": "Volunteer Activities",
+      "volunteerAssessments": "Volunteer Assessments",
+      "settings": "HR Settings"
     }
   },
   "shell": {
@@ -125,7 +142,7 @@
       "program": "People, services, batches and camps",
       "finance": "Income, expenses, claims and budgets",
       "marketing": "Campaigns, posts and photos",
-      "hr": "Staff, attendance and leave",
+      "hr": "Staff, leave, payroll and volunteers",
       "fundraising": "Donors, donations and receipts",
       "governance": "Board, meetings and compliance",
       "admin": "Your NGO, users and settings"

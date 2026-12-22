@@ -419,7 +419,8 @@
     "appliesTo": "किसके लिए",
     "for": {
       "beneficiary": "लाभार्थी",
-      "batch": "बैच"
+      "batch": "बैच",
+      "volunteer": "स्वयंसेवक"
     },
     "description": "विवरण",
     "details": "विवरण",

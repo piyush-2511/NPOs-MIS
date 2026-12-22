@@ -207,7 +207,8 @@ Donors, employees, volunteers and programs will use the same set-up in their pha
 | `leave_types` | Days each year, paid or unpaid |
 | `leave_requests` | Dates, reason, approval |
 | `attendance` | One mark for each person each day |
-| `payroll_settings` | PF and ESI rates with a start date |
+| `hr_settings` | Weekly days off, half days, Finance category for salaries |
+| `payroll_rates` | PF and ESI rates with a start month |
 | `payroll_runs` | One for each month: draft, approved, paid |
 | `payroll_lines` | Each person's pay and deductions for that month |
 | `volunteers` | Details, type, status |
@@ -277,10 +278,10 @@ Files are written phase by phase, not all at once. Each has its own security tes
 | 4 | `0017_places`, `0018_beneficiary_programs`, `0019_batches`, `0020_services`, `0021_assessments`, `0022_camps_external`, `0023_goals`, `0024_placement`, `0025_program_reports` |
 | 5 | `0026_donors`, `0027_donations`, `0028_receipts`, `0029_donor_links` |
 | 6 | `0030_photos`, `0031_media_storage`, `0032_content_posts`, `0033_stories` |
-| 7 | `0034_employees`, `0035_inductions`, `0036_leave`, `0037_attendance`, `0038_payroll`, `0039_volunteers` |
-| 8 | `0040_board_members`, `0041_meetings`, `0042_policies`, `0043_compliance`, `0044_readiness` |
-| 9 | `0045_home_dashboard` |
-| 11 | `0046_platform` |
+| 7 | `0034_employees`, `0035_inductions`, `0036_leave`, `0037_attendance`, `0038_payroll`, `0039_volunteers`, `0040_hr_people` |
+| 8 | `0041_board_members`, `0042_meetings`, `0043_policies`, `0044_compliance`, `0045_readiness` |
+| 9 | `0046_home_dashboard` |
+| 11 | `0047_platform` |
 
 Some links are added when the second table arrives. For example, a program's funder is linked to a donor in `0026_donors`.
 

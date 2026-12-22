@@ -30,7 +30,7 @@ export default async function AssessmentsPage({ searchParams }: { searchParams: 
       <SearchForm
         fields={[
           { param: 'q', label: t('name'), type: 'text' },
-          { param: 'f_template_id', label: t('tool'), type: 'select', options: templates.map((x) => ({ value: x.id, label: `${x.name} (v${x.version})` })) },
+          { param: 'f_template_id', label: t('tool'), type: 'select', options: templates.filter((x) => x.applies_to !== 'volunteer').map((x) => ({ value: x.id, label: `${x.name} (v${x.version})` })) },
           { param: 'f_for', label: t('appliesTo'), type: 'select', options: (['beneficiary', 'batch'] as const).map((k) => ({ value: k, label: t(`for.${k}`) })) },
           { param: 'f_on_from', label: t('fromDate'), type: 'date', advanced: true },
           { param: 'f_on_to', label: t('toDate'), type: 'date', advanced: true },

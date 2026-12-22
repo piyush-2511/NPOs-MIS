@@ -2,7 +2,7 @@ import 'server-only';
 import { getTranslations } from 'next-intl/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 
-type Note = { orgId: string; to: (string | null)[]; from: string; key: string; values: Record<string, string>; link: string; namespace?: 'finance.notes' | 'mkt.notes' };
+type Note = { orgId: string; to: (string | null)[]; from: string; key: string; values: Record<string, string>; link: string; namespace?: 'finance.notes' | 'mkt.notes' | 'hr.notes' };
 
 /**
  * Puts a message behind the bell of each person, in their own language. `key` is a text under `finance.notes`, or another `namespace`.

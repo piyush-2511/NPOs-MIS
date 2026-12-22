@@ -50,12 +50,12 @@ export function TemplateDialog({ template, onClose }: { template?: Template; onC
     <FormDialog
       title={template ? template.name : t('addTool')} onClose={onClose} pending={pending} error={error} submitLabel={tc('save')}
       onSubmit={(v) => save(() => saveTemplateAction({
-        id: template?.id, name: String(v.name), applies_to: (template?.applies_to ?? v.applies_to) as 'beneficiary' | 'batch', description: String(v.description ?? ''), active: v.active === 'on',
+        id: template?.id, name: String(v.name), applies_to: (template?.applies_to ?? v.applies_to) as 'beneficiary' | 'batch' | 'volunteer', description: String(v.description ?? ''), active: v.active === 'on',
       }), (id) => { toast.success(tc('saved', { name: String(v.name) })); onClose(); if (!template) router.push(`/program/assessments/tools/${id}`); })}
     >
       <FormGrid narrow>
         <TextField name="name" label={t('toolName')} required maxLength={120} defaultValue={template?.name} error={fields.name} />
-        <SelectField name="applies_to" label={t('appliesTo')} required disabled={!!template} options={(['beneficiary', 'batch'] as const).map((k) => ({ value: k, label: t(`for.${k}`) }))} defaultValue={template?.applies_to ?? 'beneficiary'} />
+        <SelectField name="applies_to" label={t('appliesTo')} required disabled={!!template} options={(['beneficiary', 'batch', 'volunteer'] as const).map((k) => ({ value: k, label: t(`for.${k}`) }))} defaultValue={template?.applies_to ?? 'beneficiary'} />
         <TextAreaField name="description" label={t('description')} rows={2} maxLength={1000} defaultValue={template?.description ?? ''} error={fields.description} wide />
         <CheckField name="active" label={tc('active')} defaultChecked={template?.active ?? true} />
       </FormGrid>

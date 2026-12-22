@@ -54,7 +54,9 @@
       "parametersNumbering": "नंबरिंग",
       "departments": "विभाग",
       "flashUpdates": "फ़्लैश अपडेट",
-      "parametersDonor": "दाता पैरामीटर"
+      "parametersDonor": "दाता पैरामीटर",
+      "parametersEmployee": "कर्मचारी पैरामीटर",
+      "parametersVolunteer": "स्वयंसेवक पैरामीटर"
     },
     "finance": {
       "title": "वित्त",
@@ -89,6 +91,21 @@
       "calendar": "सामग्री कैलेंडर",
       "stories": "कहानियाँ और अभियान",
       "storage": "स्टोरेज"
+    },
+    "hr": {
+      "title": "मानव संसाधन",
+      "dashboard": "मानव संसाधन डैशबोर्ड",
+      "employees": "कर्मचारी",
+      "inductions": "इंडक्शन",
+      "attendance": "उपस्थिति",
+      "leave": "छुट्टी",
+      "payroll": "पेरोल",
+      "holidays": "अवकाश",
+      "leaveTypes": "छुट्टी के प्रकार",
+      "volunteers": "स्वयंसेवक",
+      "volunteerActivities": "स्वयंसेवक गतिविधियाँ",
+      "volunteerAssessments": "स्वयंसेवक आकलन",
+      "settings": "मानव संसाधन सेटिंग्स"
     }
   },
   "shell": {
@@ -125,7 +142,7 @@
       "program": "लोग, सेवाएँ, बैच और शिविर",
       "finance": "आय, खर्च, दावे और बजट",
       "marketing": "अभियान, पोस्ट और फ़ोटो",
-      "hr": "कर्मचारी, उपस्थिति और छुट्टी",
+      "hr": "कर्मचारी, छुट्टी, पेरोल और स्वयंसेवक",
       "fundraising": "दानदाता, दान और रसीदें",
       "governance": "बोर्ड, बैठकें और अनुपालन",
       "admin": "आपका संगठन, लोग और सेटिंग"
