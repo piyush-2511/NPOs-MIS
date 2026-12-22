@@ -9,7 +9,7 @@ import type { ListQuery } from '@/lib/views/filters';
 
 const COLUMNS = 'id, file_no, type_id, name, registered_on, status_id, branch_id, phone, email, data' as const;
 export type VolunteerRow = { id: string; file_no: string; type_id: string; name: string; registered_on: string; status_id: string; branch_id: string; phone: string | null; email: string | null; data: Record<string, unknown> };
-export const VOLUNTEER_FILTERS = ['type_id', 'status_id', 'branch_id'];
+export const VOLUNTEER_FILTERS = ['type_id', 'status_id', 'branch_id', 'registered'];
 export const VOLUNTEER_SORTS = ['name', 'file_no', 'registered_on'];
 
 export async function volunteerChoices(orgId: string, locale: string) {
@@ -25,6 +25,8 @@ export async function listVolunteers(me: Membership, q: ListQuery) {
   let query = supabase.from('volunteers').select(COLUMNS, { count: 'exact' }).eq('organization_id', me.organization.id);
   if (q.q) { const s = `%${q.q.replace(/[%_\\,()"]/g, '')}%`; query = query.or(`name.ilike.${s},file_no.ilike.${s},phone.ilike.${s}`); }
   for (const key of ['type_id', 'status_id', 'branch_id'] as const) if (q.filters[key]?.[0]) query = query.eq(key, q.filters[key][0]!);
+  if (q.ranges.registered?.from) query = query.gte('registered_on', q.ranges.registered.from);
+  if (q.ranges.registered?.to) query = query.lte('registered_on', q.ranges.registered.to);
   const sort = q.sort ?? { key: 'registered_on', dir: 'desc' };
   const from = (q.page - 1) * q.size;
   const { data, count, error } = await query.order(sort.key, { ascending: sort.dir === 'asc' }).order('id').range(from, from + q.size - 1);

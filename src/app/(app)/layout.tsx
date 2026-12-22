@@ -13,6 +13,7 @@ import { LanguageSwitch } from '@/components/shell/LanguageSwitch';
 import { PermissionsProvider } from '@/hooks/useCan';
 import { myEmployee } from '@/features/employees/queries';
 import { NotificationBell } from '@/features/notifications/components/NotificationBell';
+import { GlobalSearch } from '@/features/search/components/GlobalSearch';
 import { FlashUpdatesButton } from '@/features/flash-updates/components/FlashUpdatesButton';
 import { myFlashUpdates } from '@/features/flash-updates/queries';
 import { recentNotifications } from '@/features/notifications/queries';
@@ -21,7 +22,7 @@ import { formatDate } from '@/lib/i18n/format';
 /**
  * NGO workspace (app.theimpactos.in). Guard order: signed in → forced password change → member of an organisation →
  * two-step sign-in when the role needs it. Every page below can rely on an active organisation.
- * Search, help and plan banners come back when they are connected to the new database.
+ * Help and plan banners come back when they are connected to the new database.
  */
 export default async function WorkspaceLayout({ children }: { children: React.ReactNode }) {
   const path = (await headers()).get('x-impactos-path') ?? '/';
@@ -54,6 +55,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
         topStart={
           <OrgSwitcher active={active.organization} orgs={orgs.map((m) => m.organization)} canCreate={!isUsername} />
         }
+        topSearch={<GlobalSearch />}
         topEnd={
           <>
             {notes.items.length > 0 && <NotificationBell items={notes.items} unread={notes.unread} when={when} />}

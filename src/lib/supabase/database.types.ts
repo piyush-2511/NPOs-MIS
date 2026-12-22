@@ -9083,6 +9083,13 @@ export type Database = {
           name: string
         }[]
       }
+      impact_totals: {
+        Args: { p_org: string }
+        Returns: {
+          key: string
+          n: number
+        }[]
+      }
       issue_in_kind_receipt: { Args: { p_gift: string }; Returns: string }
       issue_receipt: { Args: { p_donation: string }; Returns: string }
       known_photos: {
@@ -9308,6 +9315,13 @@ export type Database = {
           unpaid_claims: number
         }[]
       }
+      program_now: {
+        Args: { p_org: string }
+        Returns: {
+          key: string
+          n: number
+        }[]
+      }
       program_numbers: {
         Args: { p_program: string }
         Returns: {
@@ -9420,6 +9434,21 @@ export type Database = {
       save_role_permissions: {
         Args: { p_permissions: string[]; p_role: string }
         Returns: undefined
+      }
+      search_everywhere: {
+        Args: {
+          p_kinds: string[]
+          p_limit?: number
+          p_org: string
+          p_text: string
+        }
+        Returns: {
+          detail: string
+          id: string
+          kind: string
+          target: string
+          title: string
+        }[]
       }
       service_counts: {
         Args: {
@@ -9558,6 +9587,13 @@ export type Database = {
           occasion: string
           phone: string
           relationship: string
+        }[]
+      }
+      work_numbers: {
+        Args: { p_from: string; p_org: string; p_to: string }
+        Returns: {
+          key: string
+          n: number
         }[]
       }
     }

@@ -31,6 +31,8 @@ export async function listPrograms(me: Membership, q: ListQuery) {
   let query = supabase.from('programs').select(COLUMNS, { count: 'exact' }).eq('organization_id', me.organization.id);
   if (q.q) query = query.ilike('name', `%${q.q.replace(/[%_\\]/g, '\\$&')}%`);
   for (const key of ['theme_id', 'branch_id', 'status_id'] as const) if (q.filters[key]?.[0]) query = query.eq(key, q.filters[key][0]);
+  if (q.ranges.starts?.from) query = query.gte('starts_on', q.ranges.starts.from);
+  if (q.ranges.starts?.to) query = query.lte('starts_on', q.ranges.starts.to);
   query = q.sort ? query.order(q.sort.key, { ascending: q.sort.dir === 'asc' }) : query.order('starts_on', { ascending: false });
   const from = (q.page - 1) * q.size;
   const { data, error, count } = await query.order('id').range(from, from + q.size - 1);

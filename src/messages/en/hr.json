@@ -533,7 +533,9 @@
     "assessments": "Volunteer assessments",
     "noTools": "There is no form for volunteers yet. Make one under Program, Assessment tools, and choose \"Volunteer\".",
     "none": "No volunteers match.",
-    "crumb": "Human Resources"
+    "crumb": "Human Resources",
+    "registeredFrom": "Registered from",
+    "registeredTo": "Registered to"
   },
   "act": {
     "title": "Volunteer activities",

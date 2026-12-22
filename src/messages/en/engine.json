@@ -182,17 +182,6 @@
     "markAll": "Mark all read"
   },
   "search": {
-    "placeholder": "Search people, roles, lists…",
-    "close": "Close search",
-    "title": "Search",
-    "none": "Nothing found.",
-    "hint": "Type at least 2 letters. Tip: press / anywhere to search.",
-    "kinds": {
-      "person": "People",
-      "position": "Positions",
-      "role": "Roles",
-      "option": "Option lists"
-    },
     "any": "-- Select --",
     "search": "Search",
     "clear": "Clear",

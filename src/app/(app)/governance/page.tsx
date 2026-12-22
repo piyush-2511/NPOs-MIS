@@ -13,7 +13,7 @@ import { SECTIONS } from '@/features/readiness/schema';
 import { requireUser } from '@/lib/auth/user';
 import { can, requirePermission } from '@/lib/authz/can';
 import { todayIST } from '@/lib/dates';
-import { isRenewed, readyPercent, registrationState } from '@/lib/governance/status';
+import { isRenewed, mustHaves, readyPercent, registrationState } from '@/lib/governance/status';
 import type { Locale } from '@/lib/i18n/config';
 import { formatDate, formatNumber } from '@/lib/i18n/format';
 import { listValues } from '@/lib/org/lists';
@@ -35,8 +35,7 @@ export default async function GovernancePage() {
   const day = (d: string) => formatDate(d, locale);
   const label = (list: 'filing_type' | 'registration_type', id: string) => lists[list].find((x) => x.id === id)?.label ?? '';
   const items = papers.filter((p) => p.active);
-  const must = items.filter((p) => p.must_have && p.result !== 'not_needed');
-  const have = must.filter((p) => p.result === 'yes').length;
+  const must = mustHaves(papers);
   const ending = o.registrations.filter((r) => registrationState(today, r.valid_to) !== 'valid' && !isRenewed(r, o.registrations));
   const todo: Todo[] = [
     ...o.filings.filter((f) => f.due_on < today).map((f) => ({ key: f.id, href: '/governance/filings?f_state=overdue', text: t('filingLate', { name: label('filing_type', f.type_id), period: f.period, date: day(f.due_on) }), bad: true })),
@@ -58,7 +57,7 @@ export default async function GovernancePage() {
         { label: t('resolutions'), value: num(o.counts.resolutions), note: t('thisYear'), href: '/governance/resolutions' },
         { label: t('policies'), value: num(o.counts.policies), href: '/governance/policies', ...(o.counts.policies ? { tone: 'warn' as const, note: t('dateGone') } : {}) },
         { label: t('overdue'), value: num(o.counts.overdue), href: '/governance/filings?f_state=overdue', ...(o.counts.overdue ? { tone: 'bad' as const, note: t('dateGone') } : {}) },
-        { label: t('ready'), value: t('readyOf', { n: have, all: must.length }), href: '/governance/readiness' },
+        { label: t('ready'), value: t('readyOf', { n: must.have, all: must.all }), href: '/governance/readiness' },
       ]} />
       <div className="grid items-start gap-3.5 lg:grid-cols-2">
         <Card className="space-y-3">

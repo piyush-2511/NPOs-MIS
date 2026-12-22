@@ -7,7 +7,7 @@ import { LanguageSwitch } from './LanguageSwitch';
 import { ThemeToggle } from './ThemeToggle';
 
 /**
- * Top bar. Slots: `start` (name of the NGO), `search` (global search, later), `end` (updates and account menu),
+ * Top bar. Slots: `start` (name of the NGO), `search` (search across all modules), `end` (updates and account menu),
  * `notice` (a full-width strip under the bar: support sessions, read-only billing state, console staff label).
  */
 export function Topbar({ onMenu, onToggle, menuShown = true, start, search, end, notice }: { onMenu?: () => void; onToggle?: () => void; menuShown?: boolean; start?: React.ReactNode; search?: React.ReactNode; end?: React.ReactNode; notice?: React.ReactNode }) {
@@ -26,7 +26,7 @@ export function Topbar({ onMenu, onToggle, menuShown = true, start, search, end,
         </Button>
       )}
       <div className="min-w-0 flex-1 sm:flex-none">{start}</div>
-      <div className="hidden min-w-0 flex-1 sm:block">{search}</div>
+      <div className="shrink-0 sm:min-w-0 sm:flex-1">{search}</div>
       <LanguageSwitch className="hidden sm:flex" />
       <ThemeToggle />
       {end}

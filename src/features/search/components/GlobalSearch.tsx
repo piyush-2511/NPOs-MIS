@@ -4,17 +4,20 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { useTranslations } from 'next-intl';
 import { SearchIcon } from 'lucide-react';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import { searchAction, type SearchHit } from '@/lib/search/search';
+import { searchEverywhere, type SearchHit } from '../actions';
 
-/** Top bar search (press "/" anywhere). Searches only what the user is allowed to see. */
+/** Search in the top bar, or press "/" anywhere. It finds only what the person may open. */
 export function GlobalSearch() {
-  const t = useTranslations('engine.search');
+  const t = useTranslations('home.search');
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
   const [hits, setHits] = useState<SearchHit[]>([]);
+  /** The words the results belong to, so "nothing found" is not shown while the person still types. */
+  const [asked, setAsked] = useState('');
+  const [failed, setFailed] = useState(false);
   const [pending, start] = useTransition();
   const seq = useRef(0);
 
@@ -33,26 +36,32 @@ export function GlobalSearch() {
   useEffect(() => {
     const term = q.trim();
     const id = setTimeout(() => {
-      if (term.length < 2) return setHits([]);
       const mine = ++seq.current;
+      if (term.length < 2) return setHits([]);
       start(async () => {
-        const r = await searchAction(term);
-        if (mine === seq.current) setHits(r);
+        const r = await searchEverywhere({ q: term }).catch(() => null);
+        if (mine !== seq.current) return;
+        setHits(r?.ok ? r.data : []);
+        setFailed(!r?.ok);
+        setAsked(term);
       });
     }, 250);
     return () => clearTimeout(id);
   }, [q]);
 
+  // Results of earlier words stay in sight, but cannot be opened by mistake.
+  const current = asked === q.trim();
   const groups = [...new Set(hits.map((h) => h.kind))];
   return (
     <>
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex min-h-10 w-full max-w-xl items-center gap-2 rounded-lg bg-secondary px-3 text-left text-sm text-muted-foreground"
+        aria-label={t('title')}
+        className="flex size-10 items-center justify-center gap-2 rounded-lg text-left text-sm sm:w-full sm:max-w-xl sm:justify-start sm:bg-secondary sm:px-3 sm:text-muted-foreground"
       >
-        <SearchIcon className="size-4" aria-hidden />
-        <span className="flex-1 truncate">{t('placeholder')}</span>
+        <SearchIcon className="size-4 shrink-0" aria-hidden />
+        <span className="hidden flex-1 truncate sm:inline">{t('placeholder')}</span>
         <kbd className="hidden rounded border border-border px-1.5 font-mono text-xs sm:inline">/</kbd>
       </button>
       <Dialog
@@ -62,6 +71,7 @@ export function GlobalSearch() {
           if (!o) {
             setQ('');
             setHits([]);
+            setAsked('');
           }
         }}
       >
@@ -69,8 +79,8 @@ export function GlobalSearch() {
           <DialogTitle className="sr-only">{t('title')}</DialogTitle>
           <Command shouldFilter={false} label={t('title')}>
             <CommandInput value={q} onValueChange={setQ} placeholder={t('placeholder')} autoFocus />
-            <CommandList>
-              {q.trim().length >= 2 && !pending && <CommandEmpty>{t('none')}</CommandEmpty>}
+            <CommandList className="max-h-[60dvh]">
+              {q.trim().length >= 2 && !hits.length && <p role="status" className="px-3 py-6 text-center text-sm text-muted-foreground">{pending || !current ? t('looking') : failed ? t('failed') : t('none')}</p>}
               {q.trim().length < 2 && (
                 <p className="px-3 py-6 text-center text-sm text-muted-foreground">{t('hint')}</p>
               )}
@@ -81,15 +91,18 @@ export function GlobalSearch() {
                     .map((h) => (
                       <CommandItem
                         key={`${h.kind}-${h.id}`}
+                        disabled={!current}
                         value={`${h.kind}-${h.id}`}
                         onSelect={() => {
                           setOpen(false);
+                          setQ('');
+                          setHits([]);
                           router.push(h.href);
                         }}
                       >
-                        <span className="flex flex-col">
-                          <span>{h.title}</span>
-                          {h.subtitle && <span className="text-xs text-muted-foreground">{h.subtitle}</span>}
+                        <span className="flex min-w-0 flex-col py-1.5">
+                          <span className="break-words">{h.title}</span>
+                          {h.detail && <span className="text-xs text-muted-foreground">{h.detail}</span>}
                         </span>
                       </CommandItem>
                     ))}

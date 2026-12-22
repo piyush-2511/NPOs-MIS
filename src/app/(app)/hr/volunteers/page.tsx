@@ -24,6 +24,7 @@ export default async function VolunteersPage({ searchParams }: { searchParams: P
       <SearchForm fields={[
         { param: 'q', label: t('search'), type: 'text' }, { param: 'f_status_id', label: t('status'), type: 'select', options: activeOptions(choices.statuses, (x) => x.label) },
         { param: 'f_type_id', label: t('type'), type: 'select', options: activeOptions(choices.form.types, (x) => x.name) }, { param: 'f_branch_id', label: t('branch'), type: 'select', options: activeOptions(choices.branches, (x) => x.name) },
+        { param: 'f_registered_from', label: t('registeredFrom'), type: 'date', advanced: true }, { param: 'f_registered_to', label: t('registeredTo'), type: 'date', advanced: true },
       ]} />
       <VolunteerList {...list} page={q.page} pageSize={q.size} sort={q.sort} choices={choices} canEdit={canEdit} />
     </>

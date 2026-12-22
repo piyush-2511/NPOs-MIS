@@ -268,6 +268,18 @@ Not tried: the reminder job on its own timer (it needs the Inngest keys on the l
 
 **Done when:** every number on Home matches its module page.
 
+**Rules**
+
+- A number on Home or on the dashboard is counted by the same rule as its module page, and it links to that page with the same dates. When a rule changes, change it in one place.
+- The big numbers on the carousel (beneficiaries, services, programs) are for the whole NGO, and every member sees them. All other numbers follow the person's modules, branches and permissions.
+- Only approved photos with consent, showing no children, can be on Home. Marketing chooses them with "Show on Home".
+- Search shows only pages and records the person may open. The database checks this too. The "/" key opens it.
+- "This financial year" starts in the month set for the NGO.
+
+**State on 22 December 2026:** 9A to 9D are built and tested, migration `0047` is on `impactos-dev`. In a real browser, a throwaway NGO's Home and all 19 dashboard numbers for the financial year were compared with their module pages, and they matched. A field worker with one module and one branch saw only their own numbers and records. Phone width and the dark theme were checked. The NGO and its files were then deleted. Database tests `0001` to `0011` pass (685 checks), and so do 212 unit tests.
+
+Not tried: Home of a brand-new NGO with no records, and search in an NGO with many thousands of records (part of 10B).
+
 ## Phase 10. Go-live
 
 | Part | Work |

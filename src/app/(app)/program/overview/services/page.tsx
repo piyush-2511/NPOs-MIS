@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { GroupedBars } from '@/components/patterns/GroupedBars';
 import { HBars } from '@/components/patterns/HBars';
 import { PageHead } from '@/components/patterns/PageHead';
+import { yearStartMonth } from '@/features/donor-reports/queries';
 import { PeriodForm } from '@/components/patterns/PeriodForm';
 import { SelectField } from '@/components/patterns/Form';
 import { ChartBox } from '@/features/program-dashboards/components/ChartBox';
@@ -25,7 +26,7 @@ export default async function ServiceDashboardPage({ searchParams }: { searchPar
   await requireUser('/program/overview/services');
   const me = await requirePermission('program.report.view');
   const sp = await searchParams;
-  const { from, to } = periodRange('custom', todayIST(), sp.from, sp.to);
+  const { from, to } = periodRange('custom', todayIST(), sp.from, sp.to, await yearStartMonth(me.organization.id));
   const branch = sp.branch && UUID.test(sp.branch) ? sp.branch : null;
   const provider = sp.provider && UUID.test(sp.provider) ? sp.provider : null;
   const locale = (await getLocale()) as Locale;

@@ -1,10 +1,12 @@
 import 'server-only';
+import { cache } from 'react';
 import { programMoney } from '@/features/budgets/queries';
 import { groupReport, monthReport } from '@/features/finance-reports/queries';
 import { supabaseServer } from '@/lib/supabase/server';
 import { todayInIndia } from '@/lib/i18n/format';
 
-export async function financeDashboard(orgId: string) {
+/** Kept for the length of one request, because Home shows parts of it in two boxes. */
+export const financeDashboard = cache(async (orgId: string) => {
   const supabase = await supabaseServer();
   const summary = await supabase.rpc('finance_summary', { p_org: orgId }).single();
   if (summary.error) throw summary.error;
@@ -20,4 +22,4 @@ export async function financeDashboard(orgId: string) {
     top: spending.filter((c) => c.expense > 0).sort((a, b) => b.expense - a.expense).slice(0, 6),
     budgets: programs.data.filter((p) => p.status?.behaviour !== 'closed').slice(0, 6).map((p) => ({ id: p.id, name: p.name, budget: p.sanctioned_amount, spent: money.get(p.id)?.spent ?? 0 })),
   };
-}
+});

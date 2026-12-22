@@ -6,7 +6,7 @@ import { KpiCards } from '@/components/patterns/KpiCards';
 import { PageHead } from '@/components/patterns/PageHead';
 import { PeriodForm } from '@/components/patterns/PeriodForm';
 import { PlainTable } from '@/components/patterns/PlainTable';
-import { donationSummary, yearStartMonth } from '@/features/donor-reports/queries';
+import { donationSummary, receivedOf, yearStartMonth } from '@/features/donor-reports/queries';
 import { donationChoices } from '@/features/donations/queries';
 import { donorChoices } from '@/features/donors/queries';
 import { ChartBox } from '@/features/program-dashboards/components/ChartBox';
@@ -14,7 +14,7 @@ import { monthsBetween } from '@/features/program-dashboards/period';
 import { requireUser } from '@/lib/auth/user';
 import { requirePermission } from '@/lib/authz/can';
 import { todayIST } from '@/lib/dates';
-import { rupees, sumMoney } from '@/lib/finance/money';
+import { rupees } from '@/lib/finance/money';
 import { yearStart } from '@/lib/finance/year';
 import type { Locale } from '@/lib/i18n/config';
 import { formatMonth, formatNumber } from '@/lib/i18n/format';
@@ -40,8 +40,7 @@ export default async function DonationSummaryPage({ searchParams }: { searchPara
   const part = (p: string) => rows.filter((r) => r.part === p).sort((a, b) => b.amount - a.amount);
   const one = (p: string) => rows.find((r) => r.part === p);
   const money = (n: number) => rupees(n, locale);
-  const received = part('method');
-  const total = sumMoney(received.map((r) => r.amount));
+  const received = receivedOf(rows);
   const name = (list: { id: string; label?: string; name?: string }[]) => (k: string | null) => { const x = list.find((i) => i.id === k); return x?.label ?? x?.name ?? t('notGiven'); };
   const bars = (p: string, label: (k: string | null) => string, param?: string) => {
     const own = part(p);
@@ -56,8 +55,8 @@ export default async function DonationSummaryPage({ searchParams }: { searchPara
       <PageHead home={tc('home')} trail={[{ label: t('crumb') }]} title={t('title')} />
       <PeriodForm from={from} to={to} button={t('show')} />
       <KpiCards items={[
-        { label: t('received'), value: money(total), note: t('gifts', { n: received.reduce((s, r) => s + r.n, 0) }) }, { label: t('thisMonth'), value: money(sumMoney(received.map((r) => r.month_amount))) },
-        { label: t('donors'), value: formatNumber(one('donors')?.n ?? 0, locale) }, { label: t('waiting'), value: money(waiting?.amount ?? 0), note: t('gifts', { n: waiting?.n ?? 0 }), tone: waiting?.n ? 'warn' : undefined },
+        { label: t('received'), value: money(received.amount), note: t('gifts', { n: received.gifts }) }, { label: t('thisMonth'), value: money(received.month) },
+        { label: t('donors'), value: formatNumber(received.donors, locale) }, { label: t('waiting'), value: money(waiting?.amount ?? 0), note: t('gifts', { n: waiting?.n ?? 0 }), tone: waiting?.n ? 'warn' : undefined },
       ]} />
       <div className="grid gap-4 lg:grid-cols-2">
         <ChartBox title={t('byMonth')} wide>

@@ -320,7 +320,8 @@
     "next": "Next picture",
     "open": "Picture {n}: {title}",
     "pause": "Pause the pictures",
-    "play": "Play the pictures"
+    "play": "Play the pictures",
+    "together": "Our work together"
   },
   "notes": {
     "toReview": {

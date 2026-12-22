@@ -31,5 +31,10 @@ export function readyPercent(results: readonly string[]): number {
   if (!counted.length) return 100;
   return Math.round((counted.reduce((s, r) => s + (r === 'yes' ? 1 : r === 'partly' ? 0.5 : 0), 0) / counted.length) * 100);
 }
+/** The papers an NGO must have, and how many of them are ready. Papers that are hidden or not needed do not count. */
+export function mustHaves(papers: readonly { active: boolean; must_have: boolean; result: string }[]) {
+  const must = papers.filter((p) => p.active && p.must_have && p.result !== 'not_needed');
+  return { have: must.filter((p) => p.result === 'yes').length, all: must.length };
+}
 /** The agenda is typed with one point on each line. */
 export const agendaLines = (text: string) => text.split(/\r?\n/).map((l) => l.replace(/^\s*(\d+[.)]|[-•*])\s+/, '').trim()).filter(Boolean);

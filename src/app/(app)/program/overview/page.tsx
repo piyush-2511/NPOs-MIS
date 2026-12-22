@@ -1,20 +1,19 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { CalendarIcon, PlusIcon } from 'lucide-react';
+import { PlusIcon } from 'lucide-react';
 import { KpiCards, type Kpi } from '@/components/patterns/KpiCards';
 import { PageHead } from '@/components/patterns/PageHead';
-import { PeriodForm } from '@/components/patterns/PeriodForm';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { PERIODS, periodRange, type Period } from '@/features/program-dashboards/period';
+import { yearStartMonth } from '@/features/donor-reports/queries';
+import { PeriodPicker } from '@/features/program-dashboards/components/PeriodPicker';
+import { periodRange, readPeriodName } from '@/features/program-dashboards/period';
 import { overviewNumbers } from '@/features/program-dashboards/queries';
 import { requireUser } from '@/lib/auth/user';
 import { can, requirePermission } from '@/lib/authz/can';
 import { todayIST } from '@/lib/dates';
 import type { Locale } from '@/lib/i18n/config';
-import { formatDate, formatNumber } from '@/lib/i18n/format';
-import { cn } from '@/lib/utils';
+import { formatNumber } from '@/lib/i18n/format';
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations('work.dash'))('title') };
@@ -25,8 +24,8 @@ export default async function ProgramDashboardPage({ searchParams }: { searchPar
   await requireUser('/program/overview');
   const me = await requirePermission('program.report.view');
   const sp = await searchParams;
-  const period: Period = (PERIODS as readonly string[]).includes(sp.period ?? '') ? (sp.period as Period) : 'quarter';
-  const { from, to } = periodRange(period, todayIST(), sp.from, sp.to);
+  const period = readPeriodName(sp.period, 'quarter');
+  const { from, to } = periodRange(period, todayIST(), sp.from, sp.to, await yearStartMonth(me.organization.id));
   const locale = (await getLocale()) as Locale;
   const [n, canRegister, t, tc] = await Promise.all([overviewNumbers(me.organization.id, from, to), can('program.beneficiary.edit'), getTranslations('work.dash'), getTranslations('admin')]);
   const range = (key: string) => `f_${key}_from=${from}&f_${key}_to=${to}`;
@@ -36,19 +35,7 @@ export default async function ProgramDashboardPage({ searchParams }: { searchPar
       <PageHead home={tc('home')} trail={[{ label: t('crumb') }]} title={t('title')}>
         {canRegister && <Button asChild><Link href="/program/beneficiaries/new" className="no-underline"><PlusIcon aria-hidden /> {t('register')}</Link></Button>}
       </PageHead>
-      <Card className="flex flex-col gap-3">
-        <nav aria-label={t('period')} className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold tracking-widest text-muted-foreground uppercase">{t('period')}</span>
-          {PERIODS.map((p) => (
-            <Link key={p} href={p === 'custom' ? `?period=custom&from=${from}&to=${to}` : `?period=${p}`} aria-current={p === period ? 'page' : undefined}
-              className={cn('rounded-full border border-border px-3 py-1 text-sm no-underline', p === period ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-secondary')}>
-              {t(`periods.${p}`)}
-            </Link>
-          ))}
-        </nav>
-        <p className="flex items-center gap-1.5 text-sm text-muted-foreground"><CalendarIcon aria-hidden className="size-4" />{t('range', { from: formatDate(from, locale), to: formatDate(to, locale) })}</p>
-      </Card>
-      {period === 'custom' && <PeriodForm from={from} to={to} button={t('show')}><input type="hidden" name="period" value="custom" /></PeriodForm>}
+      <PeriodPicker period={period} from={from} to={to} />
       <KpiCards
         items={[
           tile('beneficiaries', `/program/beneficiaries?${range('registered')}`),
@@ -61,7 +48,7 @@ export default async function ProgramDashboardPage({ searchParams }: { searchPar
           tile('external', `/program/external-programs?${range('on')}`),
           tile('batches', `/program/batches?${range('formed')}`),
           tile('placements', '/program/placement/opportunities'),
-          tile('programs', '/program/programs'),
+          tile('programs', `/program/programs?${range('starts')}`),
         ]}
       />
       <div className="grid gap-4 sm:grid-cols-3">

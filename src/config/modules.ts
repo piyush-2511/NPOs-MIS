@@ -48,6 +48,7 @@ const page = (
 
 export const MODULES: ModuleDef[] = [
   { id: 'home', labelKey: 'nav.home.title', planFeature: 'module.home', href: '/', built: true },
+  { id: 'dashboard', labelKey: 'nav.dashboard.title', planFeature: 'module.home', href: '/dashboard', built: true },
   {
     id: 'program',
     labelKey: 'nav.program.title',
@@ -213,11 +214,18 @@ export const MODULES: ModuleDef[] = [
 /** The menu of one person: finished pages they have the permission for, in menu order. */
 export function menuFor(permissions: readonly string[]): ModuleDef[] {
   const shown = (p: PageDef) => p.built && p.inMenu !== false && (!p.permission || hasPermission(permissions, p.permission));
-  return MODULES.flatMap((m) => {
+  const menu = MODULES.flatMap((m) => {
     if (!m.pages) return m.built ? [m] : [];
     const pages = m.pages.filter(shown).map((p) => ({ ...p, children: p.children?.filter(shown) }));
     return pages.length ? [{ ...m, pages }] : [];
   });
+  // The dashboard counts work, so it is only for people with a module besides Admin.
+  return menu.some((m) => m.pages && m.id !== 'admin') ? menu : menu.filter((m) => m.id !== 'dashboard');
+}
+
+/** Every page in the menu of one person. A number or a search result is shown only if its page is here. */
+export function openPages(permissions: readonly string[]): Set<string> {
+  return new Set(menuFor(permissions).flatMap((m) => (m.pages ? m.pages.flatMap((p) => [p.href, ...(p.children ?? []).map((c) => c.href)]) : [m.href!])));
 }
 
 const under = (path: string, href: string) => path === href || path.startsWith(`${href}/`);

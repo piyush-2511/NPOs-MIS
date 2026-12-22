@@ -3,6 +3,9 @@
     "home": {
       "title": "होम"
     },
+    "dashboard": {
+      "title": "डैशबोर्ड"
+    },
     "program": {
       "title": "कार्यक्रम",
       "overview": "अवलोकन",
@@ -148,7 +151,6 @@
   },
   "home": {
     "welcome": "स्वागत है, {name}",
-    "modules": "आपके मॉड्यूल",
     "noModules": "आपके लिए अभी कोई मॉड्यूल चालू नहीं है। अपने एडमिन से मॉड्यूल चुनने को कहें।",
     "updates": "आज के अपडेट",
     "about": {
@@ -159,6 +161,12 @@
       "fundraising": "दानदाता, दान और रसीदें",
       "governance": "बोर्ड, बैठकें और अनुपालन",
       "admin": "आपका संगठन, लोग और सेटिंग"
+    },
+    "glance": "{ngo} एक नज़र में",
+    "totals": {
+      "beneficiaries": "{count, plural, one {पंजीकृत लाभार्थी} other {पंजीकृत लाभार्थी}}",
+      "services": "{count, plural, one {दी गई सेवा} other {दी गई सेवाएँ}}",
+      "programs": "{count, plural, one {चालू कार्यक्रम} other {चालू कार्यक्रम}}"
     }
   }
 }

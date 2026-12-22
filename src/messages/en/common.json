@@ -3,6 +3,9 @@
     "home": {
       "title": "Home"
     },
+    "dashboard": {
+      "title": "Dashboard"
+    },
     "program": {
       "title": "Program",
       "overview": "Overview",
@@ -148,7 +151,6 @@
   },
   "home": {
     "welcome": "Welcome, {name}",
-    "modules": "Your modules",
     "noModules": "No module is switched on for you yet. Ask your admin to choose your modules.",
     "updates": "Updates for today",
     "about": {
@@ -159,6 +161,12 @@
       "fundraising": "Donors, donations and receipts",
       "governance": "Board, meetings and compliance",
       "admin": "Your NGO, users and settings"
+    },
+    "glance": "{ngo} at a glance",
+    "totals": {
+      "beneficiaries": "{count, plural, one {beneficiary registered} other {beneficiaries registered}}",
+      "services": "{count, plural, one {service given} other {services given}}",
+      "programs": "{count, plural, one {program running} other {programs running}}"
     }
   }
 }

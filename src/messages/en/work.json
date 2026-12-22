@@ -641,6 +641,7 @@
     "range": "{from} to {to}",
     "show": "Show",
     "periods": {
+      "week": "This week",
       "month": "This month",
       "quarter": "This quarter",
       "year": "This financial year",

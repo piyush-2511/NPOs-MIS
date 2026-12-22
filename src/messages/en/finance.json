@@ -27,7 +27,9 @@
     "moneyUsed": "Money used",
     "utilisation": "Utilisation Report",
     "donor": "Funder from the donor list",
-    "donorHint": "Its name is used instead of the box beside it."
+    "donorHint": "Its name is used instead of the box beside it.",
+    "startsFrom": "Starts from",
+    "startsTo": "Starts until"
   },
   "setup": {
     "categories": "Categories",
