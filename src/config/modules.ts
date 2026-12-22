@@ -110,6 +110,21 @@ export const MODULES: ModuleDef[] = [
     ],
   },
   {
+    id: 'fundraising',
+    labelKey: 'nav.fundraising.title',
+    planFeature: 'module.fundraising',
+    pages: [
+      page('fundraising.donors', '/fundraising/donors', 'mvp', true, undefined, 'fundraising.donor.view'),
+      page('fundraising.donations', '/fundraising/donations', 'mvp', true, undefined, 'fundraising.donation.view'),
+      page('fundraising.inKind', '/fundraising/in-kind', 'mvp', true, undefined, 'fundraising.donation.view'),
+      page('fundraising.summary', '/fundraising/summary', 'mvp', true, undefined, 'fundraising.report.view'),
+      page('fundraising.links', '/fundraising/links', 'mvp', true, undefined, 'fundraising.donor.view'),
+      page('fundraising.engagements', '/fundraising/engagements', 'mvp', true, undefined, 'fundraising.donor.view'),
+      page('fundraising.reports', '/fundraising/reports', 'mvp', true, undefined, 'fundraising.report.view'),
+      page('fundraising.settings', '/fundraising/settings', 'mvp', true, undefined, 'fundraising.setup'),
+    ],
+  },
+  {
     id: 'media',
     labelKey: 'nav.media.title',
     planFeature: 'module.media',
@@ -130,6 +145,7 @@ export const MODULES: ModuleDef[] = [
         'admin.parameters', '/admin/parameters', 'mvp', true,
         [
           page('admin.parametersBeneficiary', '/admin/parameters/beneficiary', 'mvp', true, undefined, 'admin.parameters'),
+          page('admin.parametersDonor', '/admin/parameters/donor', 'mvp', true, undefined, 'admin.parameters'),
           page('admin.parametersLists', '/admin/parameters/lists', 'mvp', true, undefined, 'admin.parameters'),
           page('admin.parametersNumbering', '/admin/parameters/numbering', 'mvp', true, undefined, 'admin.parameters'),
         ],

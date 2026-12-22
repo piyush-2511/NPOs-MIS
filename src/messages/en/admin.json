@@ -117,7 +117,19 @@
     "alreadyInCamp": "Already added to this camp.",
     "goalNeeded": "Add at least one goal.",
     "skillTwice": "This skill is already added.",
-    "alreadyCandidate": "Already put forward for this job."
+    "alreadyCandidate": "Already put forward for this job.",
+    "donorTrashed": "This donor is in the trash.",
+    "receiptNotReceived": "A receipt needs money that has been received.",
+    "receiptExists": "There is already a valid receipt.",
+    "receiptCancelled": "This receipt is cancelled.",
+    "receiptLocks": "A valid receipt was given for this. Cancel the receipt first.",
+    "fcraMissing": "Write your FCRA registration under Admin, Organisation first.",
+    "giftCancelled": "This gift is cancelled.",
+    "financeSetup": "Finance has no income category or account that is switched on.",
+    "receiptNotSent": "The email could not be sent. Try again in a few minutes.",
+    "panTaken": "Another donor already has this PAN.",
+    "alreadyLinked": "This beneficiary is already linked.",
+    "needsProgram": "This report also needs the right to see services."
   },
   "slip": {
     "title": "ImpactOS sign-in slip",
@@ -551,7 +563,8 @@
     "restartHint": "The pattern must contain '{FY}'.",
     "series": {
       "beneficiary": "Beneficiary file"
-    }
+    },
+    "donor": "Donor Parameters"
   },
   "save": "Save",
   "savedShort": "Saved"

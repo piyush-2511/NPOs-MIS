@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { Form, FormGrid, SelectField, TextAreaField, TextField, useSave } from '@/components/patterns/Form';
 import { Button } from '@/components/ui/button';
 import { Card, CardBar } from '@/components/ui/card';
+import { DonorPicker } from '@/features/donors/components/DonorPicker';
 import { activeOptions } from '@/lib/forms/options';
 import { saveProgramAction } from '../actions';
 import type { ProgramChoices, ProgramRow } from '../queries';
@@ -22,7 +23,7 @@ export function ProgramForm({ program, choices, back }: { program?: ProgramRow; 
       <CardBar>{program ? t('edit') : t('add')}</CardBar>
       <Form
         error={error}
-        onSubmit={(v) => save(() => saveProgramAction({ ...v, id: program?.id }), (id) => {
+        onSubmit={(v) => save(() => saveProgramAction({ ...v, id: program?.id, ...(choices.pickDonor ? { donor_id: v.donor_id ?? '' } : {}) }), (id) => {
           toast.success(tc('saved', { name: String(v.name) }));
           router.push(`${back}/${id}`);
         })}
@@ -30,6 +31,7 @@ export function ProgramForm({ program, choices, back }: { program?: ProgramRow; 
         <FormGrid>
           <TextField name="name" label={t('name')} required maxLength={160} defaultValue={program?.name} error={fields.name} />
           <SelectField name="theme_id" label={t('theme')} required options={activeOptions(choices.themes, (x) => x.label, program?.theme_id)} empty={tc('choose')} defaultValue={program?.theme_id ?? ''} error={fields.theme_id} />
+          {choices.pickDonor && <DonorPicker label={t('donor')} start={program?.donor_id ? [{ id: program.donor_id, name: program.funder ?? '' }] : []} hint={t('donorHint')} error={fields.donor_id} />}
           <TextField name="funder" label={t('funder')} maxLength={160} hint={t('funderHint')} defaultValue={program?.funder ?? ''} error={fields.funder} />
           <SelectField name="branch_id" label={t('branch')} required options={activeOptions(choices.branches, (x) => x.name, program?.branch_id)} empty={tc('choose')} defaultValue={program?.branch_id ?? ''} error={fields.branch_id} />
           <SelectField name="manager_id" label={t('manager')} required options={activeOptions(choices.people, (x) => x.name, program?.manager_id)} empty={tc('choose')} defaultValue={program?.manager_id ?? ''} error={fields.manager_id} />

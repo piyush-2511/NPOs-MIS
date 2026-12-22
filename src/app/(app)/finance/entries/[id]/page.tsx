@@ -23,8 +23,8 @@ export default async function EntryPage({ params }: { params: Promise<{ id: stri
   const { id } = await params;
   await requireUser(`/finance/entries/${id}`);
   const me = await requirePermission('finance.view');
-  const [e, canAdd, canReview, t, tf, tc] = await Promise.all([
-    getEntry(me, id), can('finance.entry.add'), can('finance.review'), getTranslations('finance.entries'), getTranslations('finance'), getTranslations('admin'),
+  const [e, canAdd, canReview, seeDonations, t, tf, tc] = await Promise.all([
+    getEntry(me, id), can('finance.entry.add'), can('finance.review'), can('fundraising.donation.view'), getTranslations('finance.entries'), getTranslations('finance'), getTranslations('admin'),
   ]);
   if (!e) notFound();
   const locale = (await getLocale()) as Locale;
@@ -46,6 +46,7 @@ export default async function EntryPage({ params }: { params: Promise<{ id: stri
             [e.status === 'rejected' ? t('rejectedBy') : t('approvedBy'), e.reviewedBy && e.reviewed_at ? t('byOn', { name: e.reviewedBy, date: formatDate(e.reviewed_at, locale) }) : null],
             [t('note'), e.review_note],
             [t('claim'), e.claim && <Link key="c" href={`/claims/${e.claim.id}`}>{e.claim.number}</Link>],
+            [t('donation'), e.origin === 'donation' && seeDonations && <Link key="d" href={`/fundraising/donations/${e.origin_id}`}>{t('openDonation')}</Link>],
           ]}
         />
         {e.checks && <div className="mt-4 flex flex-wrap items-center gap-2 text-sm"><span className="text-muted-foreground">{t('checksTitle')}</span><Checks checks={e.checks} /></div>}

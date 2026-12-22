@@ -5,6 +5,7 @@ import { action, type ActionContext } from '@/lib/actions/action';
 import { tableFile, type TableCell } from '@/lib/export/table';
 import type { Locale } from '@/lib/i18n/config';
 import { localName } from '@/lib/i18n/label';
+import { allRows } from '@/lib/supabase/all-rows';
 import { colleagues } from '@/lib/org/colleagues';
 import { letterhead } from '@/lib/org/letterhead';
 import { reportSchema, type ReportKey } from './schema';
@@ -12,7 +13,6 @@ import { reportSchema, type ReportKey } from './schema';
 type Filter = { from: string; to: string; branch: string | null };
 type Built = { headers: string[]; rows: TableCell[][]; amounts?: number[] };
 const day = (v: string | null | undefined) => (v ? new Date(`${v}T00:00:00Z`) : null);
-const LIMIT = 20000;
 
 /** Names for the ids a report shows, read once. */
 async function names(ctx: ActionContext, locale: Locale) {
@@ -53,8 +53,7 @@ async function build(report: ReportKey, f: Filter, ctx: ActionContext, n: Names,
       let q = s.from('beneficiaries').select('file_no, name, type_id, branch_id, status_id, registered_on, phone, data, type:record_types(name)').eq('organization_id', org).is('trashed_at', null)
         .gte('registered_on', f.from).lte('registered_on', f.to);
       if (f.branch) q = q.eq('branch_id', f.branch);
-      const { data, error } = await q.order('registered_on').limit(LIMIT);
-      if (error) throw error;
+      const data = await allRows(q.order('registered_on').order('id'));
       return {
         headers: [t('h.fileNo'), t('h.name'), t('h.type'), t('h.branch'), t('h.status'), t('h.registered'), t('h.phone'), t('h.gender'), t('h.dob'), t('h.purpose')],
         rows: data.map((b) => {
@@ -68,8 +67,7 @@ async function build(report: ReportKey, f: Filter, ctx: ActionContext, n: Names,
       let q = s.from('service_schedules').select('scheduled_on, status, service_id, department_id, provider_id, branch_id, program_id, cost, beneficiary:beneficiaries(name, file_no), batch:batches(name)')
         .eq('organization_id', org).gte('scheduled_on', f.from).lte('scheduled_on', f.to);
       if (f.branch) q = q.eq('branch_id', f.branch);
-      const { data, error } = await q.order('scheduled_on').limit(LIMIT);
-      if (error) throw error;
+      const data = await allRows(q.order('scheduled_on').order('id'));
       return {
         headers: [t('h.date'), t('h.for'), t('h.fileNo'), t('h.service'), t('h.department'), t('h.provider'), t('h.branch'), t('h.program'), t('h.status'), t('h.cost')], amounts: [9],
         rows: (data as unknown as (Who & Record<string, string | number | null>)[]).map((r) => [day(r.scheduled_on as string), whoName(r), r.beneficiary?.file_no ?? '', nm(n.service, r.service_id as string),
@@ -82,8 +80,7 @@ async function build(report: ReportKey, f: Filter, ctx: ActionContext, n: Names,
         .eq('organization_id', org).gte('starts_on', f.from).lte('starts_on', f.to);
       if (f.branch) q = q.eq('branch_id', f.branch);
       if (report === 'availedByBeneficiary') q = q.not('beneficiary_id', 'is', null);
-      const { data, error } = await q.order('starts_on').limit(LIMIT);
-      if (error) throw error;
+      const data = await allRows(q.order('starts_on').order('id'));
       let rows = data as unknown as (Who & Record<string, string | number | null>)[];
       if (report === 'availedByBeneficiary') rows = rows.sort((a, b) => (a.beneficiary?.name ?? '').localeCompare(b.beneficiary?.name ?? ''));
       return {
@@ -95,8 +92,7 @@ async function build(report: ReportKey, f: Filter, ctx: ActionContext, n: Names,
     case 'departmentMonth': {
       let q = s.from('service_deliveries').select('starts_on, department_id').eq('organization_id', org).gte('starts_on', f.from).lte('starts_on', f.to);
       if (f.branch) q = q.eq('branch_id', f.branch);
-      const { data, error } = await q.limit(100000);
-      if (error) throw error;
+      const data = await allRows(q.order('id'));
       const months = [...new Set(data.map((r) => r.starts_on.slice(0, 7)))].sort();
       const by = new Map<string, Map<string, number>>();
       for (const r of data) {
@@ -114,8 +110,7 @@ async function build(report: ReportKey, f: Filter, ctx: ActionContext, n: Names,
       let q = s.from('batches').select('name, branch_id, program_id, formed_on, closed_on, members:batch_members(joined_on, left_on, outcome, beneficiary:beneficiaries(name, file_no))')
         .eq('organization_id', org).gte('formed_on', f.from).lte('formed_on', f.to);
       if (f.branch) q = q.eq('branch_id', f.branch);
-      const { data, error } = await q.order('formed_on').limit(LIMIT);
-      if (error) throw error;
+      const data = await allRows(q.order('formed_on').order('id'));
       type M = { joined_on: string; left_on: string | null; outcome: string | null; beneficiary: { name: string; file_no: string } | null };
       return {
         headers: [t('h.batch'), t('h.branch'), t('h.program'), t('h.formed'), t('h.closed'), t('h.name'), t('h.fileNo'), t('h.joined'), t('h.left'), t('h.outcome')],
@@ -129,8 +124,7 @@ async function build(report: ReportKey, f: Filter, ctx: ActionContext, n: Names,
     case 'camps': {
       let q = s.from('camps').select('name, type_id, branch_id, department_id, provider_id, program_id, starts_on, ends_on, funder, members:camp_members(count)').eq('organization_id', org).gte('starts_on', f.from).lte('starts_on', f.to);
       if (f.branch) q = q.eq('branch_id', f.branch);
-      const { data, error } = await q.order('starts_on').limit(LIMIT);
-      if (error) throw error;
+      const data = await allRows(q.order('starts_on').order('id'));
       return {
         headers: [t('h.camp'), t('h.type'), t('h.branch'), t('h.department'), t('h.provider'), t('h.program'), t('h.start'), t('h.end'), t('h.funder'), t('h.beneficiaries')],
         rows: data.map((c) => [c.name, n.value(c.type_id), nm(n.branch, c.branch_id), nm(n.department, c.department_id), nm(n.provider, c.provider_id), nm(n.program, c.program_id), day(c.starts_on), day(c.ends_on), c.funder,
@@ -141,8 +135,7 @@ async function build(report: ReportKey, f: Filter, ctx: ActionContext, n: Names,
       let q = s.from('external_programs').select('name, category_id, branch_id, department_id, program_id, location, starts_on, ends_on, participants, trainer, contribution_cash, contribution_kind, outcome, follow_up')
         .eq('organization_id', org).gte('starts_on', f.from).lte('starts_on', f.to);
       if (f.branch) q = q.eq('branch_id', f.branch);
-      const { data, error } = await q.order('starts_on').limit(LIMIT);
-      if (error) throw error;
+      const data = await allRows(q.order('starts_on').order('id'));
       return {
         headers: [t('h.name'), t('h.category'), t('h.branch'), t('h.department'), t('h.program'), t('h.location'), t('h.start'), t('h.end'), t('h.participants'), t('h.trainer'), t('h.cash'), t('h.kind'), t('h.outcome'), t('h.followUp')], amounts: [10],
         rows: data.map((x) => [x.name, n.value(x.category_id), nm(n.branch, x.branch_id), nm(n.department, x.department_id), nm(n.program, x.program_id), x.location, day(x.starts_on), day(x.ends_on), x.participants, x.trainer,
@@ -152,8 +145,7 @@ async function build(report: ReportKey, f: Filter, ctx: ActionContext, n: Names,
     case 'goalSheets': {
       const q = s.from('goal_sheets').select('name, starts_on, ends_on, owner_id, status_id, beneficiary:beneficiaries!inner(name, file_no, branch_id), goals(sort, goal, measure, baseline, target, achieved)')
         .eq('organization_id', org).gte('starts_on', f.from).lte('starts_on', f.to);
-      const { data, error } = await (f.branch ? q.eq('beneficiary.branch_id', f.branch) : q).order('starts_on').limit(LIMIT);
-      if (error) throw error;
+      const data = await allRows((f.branch ? q.eq('beneficiary.branch_id', f.branch) : q).order('starts_on').order('id'));
       type G = { sort: number; goal: string; measure: string | null; baseline: number | null; target: number | null; achieved: number | null };
       return {
         headers: [t('h.sheet'), t('h.name'), t('h.fileNo'), t('h.start'), t('h.end'), t('h.owner'), t('h.status'), t('h.goal'), t('h.measure'), t('h.baseline'), t('h.target'), t('h.achieved')],
@@ -167,8 +159,7 @@ async function build(report: ReportKey, f: Filter, ctx: ActionContext, n: Names,
     case 'placements': {
       const q = s.from('placements').select('placed_on, salary, selection_id, offer_id, created_at, opportunity:job_opportunities(name, role, recruiter:recruiters(name)), beneficiary:beneficiaries!inner(name, file_no, branch_id)')
         .eq('organization_id', org).gte('created_at', `${f.from}T00:00:00+05:30`).lte('created_at', `${f.to}T23:59:59+05:30`);
-      const { data, error } = await (f.branch ? q.eq('beneficiary.branch_id', f.branch) : q).order('created_at').limit(LIMIT);
-      if (error) throw error;
+      const data = await allRows((f.branch ? q.eq('beneficiary.branch_id', f.branch) : q).order('created_at').order('id'));
       type P = { placed_on: string | null; salary: number | null; selection_id: string; offer_id: string | null; created_at: string;
         opportunity: { name: string; role: string; recruiter: { name: string } | null } | null; beneficiary: { name: string; file_no: string } };
       return {

@@ -25,7 +25,9 @@
     "fromTo": "{from} to {to}",
     "fromOn": "{from}, ongoing",
     "moneyUsed": "Money used",
-    "utilisation": "Utilisation Report"
+    "utilisation": "Utilisation Report",
+    "donor": "Funder from the donor list",
+    "donorHint": "Its name is used instead of the box beside it."
   },
   "setup": {
     "categories": "Categories",
@@ -174,7 +176,9 @@
     "reviewTitle": "Review",
     "reviewIntro": "Oldest first. Only approved entries count in the accounts and reports.",
     "reviewFirst": "Showing the oldest {shown} of {total}.",
-    "nothingToReview": "Nothing is waiting for review."
+    "nothingToReview": "Nothing is waiting for review.",
+    "donation": "Donation",
+    "openDonation": "Open the donation"
   },
   "claims": {
     "title": "Expense Claims",

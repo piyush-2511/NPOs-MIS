@@ -12,7 +12,7 @@ insert into auth.users (id, email, email_confirmed_at) values
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000b1"}';
 select set_config('t.q', public.create_organization('Org Q', 'Q', 'org-q-test')::text, true);
-select set_config('t.qtype', (select id::text from public.record_types where organization_id = current_setting('t.q')::uuid and key = 'school'), true);
+select set_config('t.qtype', (select id::text from public.record_types where organization_id = current_setting('t.q')::uuid and entity = 'beneficiary' and key = 'school'), true);
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a1"}';
 select set_config('t.p', public.create_organization('Org P', 'P', 'org-p-test')::text, true);
 select set_config('t.ho', (select id::text from public.branches where organization_id = current_setting('t.p')::uuid), true);
@@ -78,17 +78,17 @@ select throws_ok($$ insert into public.flash_updates (organization_id, name, des
 
 -- ---------- the form set-up ----------
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a3"}';
-select set_config('t.types', (select string_agg(id::text, ',' order by sort) from public.record_types where organization_id = current_setting('t.p')::uuid), true);
-select set_config('t.gender', (select id::text from public.form_fields where organization_id = current_setting('t.p')::uuid and key = 'gender'), true);
-select set_config('t.section', (select id::text from public.form_sections where organization_id = current_setting('t.p')::uuid and storage = 'single' order by sort limit 1), true);
+select set_config('t.types', (select string_agg(id::text, ',' order by sort) from public.record_types where organization_id = current_setting('t.p')::uuid and entity = 'beneficiary'), true);
+select set_config('t.gender', (select id::text from public.form_fields where organization_id = current_setting('t.p')::uuid and entity = 'beneficiary' and key = 'gender'), true);
+select set_config('t.section', (select id::text from public.form_sections where organization_id = current_setting('t.p')::uuid and entity = 'beneficiary' and storage = 'single' order by sort limit 1), true);
 select lives_ok($$ select public.set_field_types(current_setting('t.gender')::uuid, string_to_array(current_setting('t.types'), ',')::uuid[]) $$, 'a field is shown for chosen types');
 select is((select count(*)::int from public.form_field_types where field_id = current_setting('t.gender')::uuid), 3, 'all three are saved');
 select lives_ok($$ select public.set_field_types(current_setting('t.gender')::uuid, '{}') $$, 'or for every type again');
 select is((select count(*)::int from public.form_field_types where field_id = current_setting('t.gender')::uuid), 0, 'which keeps no rows');
 select throws_ok($$ select public.set_field_types(current_setting('t.gender')::uuid, array[current_setting('t.qtype')::uuid]) $$, null, null, 'a type of another NGO is refused');
 select lives_ok($$ select public.set_section_types(current_setting('t.section')::uuid, (string_to_array(current_setting('t.types'), ',')::uuid[])[1:1]) $$, 'a tab is shown for one type');
-select lives_ok($$ select public.sort_setup('record_types', (select array_agg(id order by sort desc) from public.record_types where organization_id = current_setting('t.p')::uuid)) $$, 'types are put in another order');
-select is((select string_agg(id::text, ',' order by sort desc) from public.record_types where organization_id = current_setting('t.p')::uuid), current_setting('t.types'), 'the order is turned around');
+select lives_ok($$ select public.sort_setup('record_types', (select array_agg(id order by sort desc) from public.record_types where organization_id = current_setting('t.p')::uuid and entity = 'beneficiary')) $$, 'types are put in another order');
+select is((select string_agg(id::text, ',' order by sort desc) from public.record_types where organization_id = current_setting('t.p')::uuid and entity = 'beneficiary'), current_setting('t.types'), 'the order is turned around');
 select throws_ok($$ select public.sort_setup('organizations', '{}') $$, '22023', null, 'only set-up tables can be sorted');
 
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a2"}';
@@ -98,7 +98,7 @@ set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000b1"}';
 select throws_ok($$ select public.set_section_types(current_setting('t.section')::uuid, '{}') $$, '42501', null, 'and another NGO cannot either');
 select lives_ok($$ select public.sort_setup('record_types', string_to_array(current_setting('t.types'), ',')::uuid[]) $$, 'sorting rows of another NGO');
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a3"}';
-select is((select string_agg(id::text, ',' order by sort desc) from public.record_types where organization_id = current_setting('t.p')::uuid), current_setting('t.types'), 'changes nothing');
+select is((select string_agg(id::text, ',' order by sort desc) from public.record_types where organization_id = current_setting('t.p')::uuid and entity = 'beneficiary'), current_setting('t.types'), 'changes nothing');
 
 select * from finish();
 rollback;

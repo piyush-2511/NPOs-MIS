@@ -1,24 +1,26 @@
 import 'server-only';
+import { can } from '@/lib/authz/can';
 import { colleagues } from '@/lib/org/colleagues';
 import { listValues } from '@/lib/org/lists';
 import type { Membership } from '@/lib/org/active-org';
 import { supabaseServer } from '@/lib/supabase/server';
 import type { ListQuery } from '@/lib/views/filters';
 
-const COLUMNS = 'id, name, theme_id, funder, branch_id, manager_id, status_id, starts_on, ends_on, sanctioned_amount, target_beneficiaries, description' as const;
+const COLUMNS = 'id, name, theme_id, funder, donor_id, branch_id, manager_id, status_id, starts_on, ends_on, sanctioned_amount, target_beneficiaries, description' as const;
 
 /** What the program form and the search box need. */
 export async function programChoices(me: Membership, locale: string) {
   const supabase = await supabaseServer();
   const org = me.organization.id;
-  const [lists, people, branches] = await Promise.all([
+  const [lists, people, branches, pickDonor] = await Promise.all([
     listValues(org, ['program_theme', 'program_status'], locale),
     colleagues(org),
     supabase.from('branches').select('id, name, active').eq('organization_id', org).order('name'),
+    can('fundraising.donor.view'),
   ]);
   if (branches.error) throw branches.error;
   return {
-    themes: lists.program_theme, statuses: lists.program_status, branches: branches.data,
+    themes: lists.program_theme, statuses: lists.program_status, pickDonor, branches: branches.data,
     people: people.map((p) => ({ id: p.memberId, name: p.name, active: p.active })),
   };
 }

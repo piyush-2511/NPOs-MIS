@@ -27,7 +27,7 @@ insert into public.branches (organization_id, name, code) values (pg_temp.org(),
 select set_config('t.ho', (select id::text from public.branches where organization_id = pg_temp.org() and code = 'HO'), true);
 select set_config('t.brh', (select id::text from public.branches where organization_id = pg_temp.org() and code = 'BRH'), true);
 select set_config('t.admin', app.my_member_id(pg_temp.org())::text, true);
-select set_config('t.person', (select id::text from public.record_types where organization_id = pg_temp.org() and key = 'individual'), true);
+select set_config('t.person', (select id::text from public.record_types where organization_id = pg_temp.org() and entity = 'beneficiary' and key = 'individual'), true);
 select set_config('t.addr', '{"address_first_line":"Main Road","country":"india","state":"jharkhand","district":"Hazaribagh","city_or_taluk":"Barhi","purpose_of_visit":"awareness"}', true);
 
 -- a field worker in Head Office only, and an accountant without the Program module

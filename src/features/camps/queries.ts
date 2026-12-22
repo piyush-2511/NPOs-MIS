@@ -1,6 +1,7 @@
 import 'server-only';
 import { programNames } from '@/features/program-list/queries';
 import { placeChain, placesUnder } from '@/features/place-list/queries';
+import { can } from '@/lib/authz/can';
 import type { Membership } from '@/lib/org/active-org';
 import { listValues } from '@/lib/org/lists';
 import { supabaseServer } from '@/lib/supabase/server';
@@ -8,22 +9,22 @@ import type { ListQuery } from '@/lib/views/filters';
 
 export type CampRow = {
   id: string; name: string; type_id: string | null; branch_id: string; department_id: string | null; provider_id: string | null; program_id: string | null;
-  place_id: string | null; starts_on: string; ends_on: string; funder: string | null; file_id: string | null; note: string | null; members: { count: number }[];
+  place_id: string | null; starts_on: string; ends_on: string; funder: string | null; donor_id: string | null; file_id: string | null; note: string | null; members: { count: number }[];
 };
-const COLUMNS = 'id, name, type_id, branch_id, department_id, provider_id, program_id, place_id, starts_on, ends_on, funder, file_id, note, members:camp_members(count)';
+const COLUMNS = 'id, name, type_id, branch_id, department_id, provider_id, program_id, place_id, starts_on, ends_on, funder, donor_id, file_id, note, members:camp_members(count)';
 const like = (s: string) => `%${s.replace(/[%_\\,()]/g, '')}%`;
 
 export async function campChoices(me: Membership, locale: string) {
   const supabase = await supabaseServer();
   const org = me.organization.id;
-  const [branches, departments, providers, programs, lists, states] = await Promise.all([
+  const [branches, departments, providers, programs, lists, states, pickDonor] = await Promise.all([
     supabase.from('branches').select('id, name, active').eq('organization_id', org).order('name'),
     supabase.from('departments').select('id, name, active').eq('organization_id', org).order('name'),
     supabase.from('service_providers').select('id, name, active').eq('organization_id', org).order('name'),
-    programNames(org), listValues(org, ['camp_type'], locale), placesUnder(org, null, ''),
+    programNames(org), listValues(org, ['camp_type'], locale), placesUnder(org, null, ''), can('fundraising.donor.view'),
   ]);
   for (const r of [branches, departments, providers]) if (r.error) throw r.error;
-  return { branches: branches.data!, departments: departments.data!, providers: providers.data!, programs, types: lists.camp_type, states: states.filter((s) => s.active) };
+  return { branches: branches.data!, departments: departments.data!, providers: providers.data!, programs, types: lists.camp_type, pickDonor, states: states.filter((s) => s.active) };
 }
 export type CampChoices = Awaited<ReturnType<typeof campChoices>>;
 

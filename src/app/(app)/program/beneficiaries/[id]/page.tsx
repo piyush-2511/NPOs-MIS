@@ -13,6 +13,7 @@ import { BankTab, ConsentsTab, ListTab, ProgramsTab, SingleTab, TrashButton } fr
 import { assessmentsOf, goalSheetsOf, placementsOf, servicesOf } from '@/features/beneficiary-file/file-tabs';
 import { bankDetails, beneficiaryChoices, beneficiaryFile, getBeneficiary } from '@/features/beneficiary-file/queries';
 import { ageOf, fieldLabel } from '@/features/beneficiary-file/show';
+import { donorsOfBeneficiary } from '@/features/donor-links/queries';
 import { requireUser } from '@/lib/auth/user';
 import { can, requirePermission } from '@/lib/authz/can';
 import { todayIST } from '@/lib/dates';
@@ -27,16 +28,16 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations('work.ben'))('file') };
 }
 
-const FIXED = ['programs', 'services', 'assessments', 'goals', 'placements', 'bank', 'consents', 'history'] as const;
+const FIXED = ['programs', 'services', 'assessments', 'goals', 'placements', 'sponsors', 'bank', 'consents', 'history'] as const;
 
 export default async function BeneficiaryFilePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
   const [{ id }, { tab = 'details' }] = await Promise.all([params, searchParams]);
   await requireUser(`/program/beneficiaries/${id}`);
   const me = await requirePermission('program.beneficiary.view');
   const locale = (await getLocale()) as Locale;
-  const [ben, choices, file, edit, priv, seeServices, seeAssess, seePlacement, t, tc] = await Promise.all([
+  const [ben, choices, file, edit, priv, seeServices, seeAssess, seePlacement, seeDonors, t, tc] = await Promise.all([
     getBeneficiary(me, id), beneficiaryChoices(me, locale), beneficiaryFile(id), can('program.beneficiary.edit'), can('program.beneficiary.private'),
-    can('program.service.view'), can('program.assessment.view'), can('program.placement.view'), getTranslations('work.ben'), getTranslations('admin'),
+    can('program.service.view'), can('program.assessment.view'), can('program.placement.view'), can('fundraising.donor.view'), getTranslations('work.ben'), getTranslations('admin'),
   ]);
   if (!ben) notFound();
   const row = ben;
@@ -44,7 +45,7 @@ export default async function BeneficiaryFilePage({ params, searchParams }: { pa
   const today = todayIST();
   const canEdit = edit && !ben.trashed_at;
   const tabs = shownSections(form, 'tabs', ben.type_id).filter((s) => !s.isPrivate || priv);
-  const fixed = FIXED.filter((k) => (k === 'services' ? seeServices : k === 'assessments' ? seeAssess : k === 'placements' ? seePlacement : k === 'bank' ? priv : true));
+  const fixed = FIXED.filter((k) => (k === 'services' ? seeServices : k === 'assessments' ? seeAssess : k === 'placements' ? seePlacement : k === 'sponsors' ? seeDonors : k === 'bank' ? priv : true));
   const nav = [{ key: 'details', label: t('details') }, ...tabs.map((s) => ({ key: s.key, label: s.name })), ...fixed.map((k) => ({ key: k, label: t(`tabs.${k}`) }))];
   const current = nav.some((n) => n.key === tab) ? tab : 'details';
   const status = statuses.find((s) => s.id === ben.status_id);
@@ -112,6 +113,16 @@ export default async function BeneficiaryFilePage({ params, searchParams }: { pa
             <PlainTable caption={t('tabs.placements')} empty={t('noPlacements')}
               headers={[t('opportunity'), t('recruiter'), t('role'), t('sector'), t('selection'), t('offer')]}
               rows={rows.map((p) => ({ key: p.id, cells: [<Link key="o" href={`/program/placement/opportunities/${p.job?.id}`}>{p.job?.name}</Link>, p.job?.recruiter?.name, p.job?.role, lv('job_sector', p.job?.sector_id ?? null), lv('selection_status', p.selection_id), lv('offer_status', p.offer_id)] }))} />
+          </Card>
+        );
+      }
+      case 'sponsors': {
+        const rows = await donorsOfBeneficiary(id);
+        return (
+          <Card>
+            <CardBar>{t('tabs.sponsors')}</CardBar>
+            <PlainTable caption={t('tabs.sponsors')} empty={t('noSponsors')} headers={[t('sponsor'), t('since'), t('note')]}
+              rows={rows.map((l) => ({ key: l.donor_id, cells: [<Link key="d" href={`/fundraising/donors/${l.donor_id}`}>{[l.donor?.name, l.donor?.file_no].join(', ')}</Link>, formatDate(l.since, locale), l.note ?? ''] }))} />
           </Card>
         );
       }

@@ -53,7 +53,8 @@
       "parametersLists": "ड्रॉपडाउन सूचियाँ",
       "parametersNumbering": "नंबरिंग",
       "departments": "विभाग",
-      "flashUpdates": "फ़्लैश अपडेट"
+      "flashUpdates": "फ़्लैश अपडेट",
+      "parametersDonor": "दाता पैरामीटर"
     },
     "finance": {
       "title": "वित्त",
@@ -67,6 +68,17 @@
       "categories": "श्रेणियाँ",
       "sources": "भुगतान स्रोत",
       "settings": "वित्त सेटिंग"
+    },
+    "fundraising": {
+      "title": "दान संग्रह",
+      "donors": "दाता",
+      "donations": "दान",
+      "inKind": "वस्तु दान",
+      "summary": "दान सारांश",
+      "links": "दाता और लाभार्थी",
+      "engagements": "संपर्क",
+      "reports": "दाता रिपोर्ट",
+      "settings": "सेटिंग"
     }
   },
   "shell": {

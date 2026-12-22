@@ -98,7 +98,8 @@
       "placements": "Placements",
       "bank": "Bank details",
       "consents": "Consents",
-      "history": "History"
+      "history": "History",
+      "sponsors": "Donors"
     },
     "noServices": "No services yet.",
     "service": "Service",
@@ -133,7 +134,10 @@
     "changedOn": "Changed on",
     "from": "From",
     "to": "To",
-    "changedBy": "Changed by"
+    "changedBy": "Changed by",
+    "noSponsors": "No donor is linked.",
+    "sponsor": "Donor",
+    "since": "Since"
   },
   "bank": {
     "title": "Bank details",
@@ -489,7 +493,9 @@
     "removeNamed": "Remove {name}",
     "removeAsk": "Remove this beneficiary from the camp?",
     "removed": "Beneficiary removed",
-    "none": "No camps match."
+    "none": "No camps match.",
+    "donor": "Funder from the donor list",
+    "donorHint": "Its name is used instead of the box beside it."
   },
   "ext": {
     "crumb": "Program",

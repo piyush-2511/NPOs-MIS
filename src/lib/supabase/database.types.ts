@@ -1130,6 +1130,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           department_id: string | null
+          donor_id: string | null
           ends_on: string
           file_id: string | null
           funder: string | null
@@ -1151,6 +1152,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           department_id?: string | null
+          donor_id?: string | null
           ends_on: string
           file_id?: string | null
           funder?: string | null
@@ -1171,6 +1173,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           department_id?: string | null
+          donor_id?: string | null
           ends_on?: string
           file_id?: string | null
           funder?: string | null
@@ -1199,6 +1202,13 @@ export type Database = {
             columns: ["organization_id", "department_id"]
             isOneToOne: false
             referencedRelation: "departments"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "camps_organization_id_donor_id_fkey"
+            columns: ["organization_id", "donor_id"]
+            isOneToOne: false
+            referencedRelation: "donors"
             referencedColumns: ["organization_id", "id"]
           },
           {
@@ -1284,6 +1294,718 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      donation_receipts: {
+        Row: {
+          amount: number
+          cancel_reason: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
+          created_at: string
+          created_by: string | null
+          details: NonNullable<Json>
+          donation_id: string | null
+          donor_id: string
+          donor_pan_encrypted: string | null
+          gift_on: string
+          id: string
+          in_kind_id: string | null
+          issued_on: string
+          number: string
+          organization_id: string
+          sent_at: string | null
+          sent_to: string | null
+          series: string
+          tax_benefit: boolean
+          tax_reason: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          details: NonNullable<Json>
+          donation_id?: string | null
+          donor_id: string
+          donor_pan_encrypted?: string | null
+          gift_on: string
+          id?: string
+          in_kind_id?: string | null
+          issued_on: string
+          number: string
+          organization_id: string
+          sent_at?: string | null
+          sent_to?: string | null
+          series: string
+          tax_benefit: boolean
+          tax_reason?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          amount?: number
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          details?: NonNullable<Json>
+          donation_id?: string | null
+          donor_id?: string
+          donor_pan_encrypted?: string | null
+          gift_on?: string
+          id?: string
+          in_kind_id?: string | null
+          issued_on?: string
+          number?: string
+          organization_id?: string
+          sent_at?: string | null
+          sent_to?: string | null
+          series?: string
+          tax_benefit?: boolean
+          tax_reason?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "donation_receipts_organization_id_donation_id_fkey"
+            columns: ["organization_id", "donation_id"]
+            isOneToOne: false
+            referencedRelation: "donations"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "donation_receipts_organization_id_donor_id_fkey"
+            columns: ["organization_id", "donor_id"]
+            isOneToOne: false
+            referencedRelation: "donors"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "donation_receipts_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "donation_receipts_organization_id_in_kind_id_fkey"
+            columns: ["organization_id", "in_kind_id"]
+            isOneToOne: false
+            referencedRelation: "in_kind_donations"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      donation_status_changes: {
+        Row: {
+          changed_on: string
+          created_at: string
+          created_by: string | null
+          donation_id: string
+          from_status_id: string
+          id: string
+          organization_id: string
+          reason: string | null
+          to_status_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          changed_on: string
+          created_at?: string
+          created_by?: string | null
+          donation_id: string
+          from_status_id: string
+          id?: string
+          organization_id: string
+          reason?: string | null
+          to_status_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          changed_on?: string
+          created_at?: string
+          created_by?: string | null
+          donation_id?: string
+          from_status_id?: string
+          id?: string
+          organization_id?: string
+          reason?: string | null
+          to_status_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "donation_status_changes_organization_id_donation_id_fkey"
+            columns: ["organization_id", "donation_id"]
+            isOneToOne: false
+            referencedRelation: "donations"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "donation_status_changes_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "donation_status_changes_organization_id_from_status_id_fkey"
+            columns: ["organization_id", "from_status_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "donation_status_changes_organization_id_to_status_id_fkey"
+            columns: ["organization_id", "to_status_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      donations: {
+        Row: {
+          account_id: string | null
+          amount: number
+          amount_inr: number
+          bank_details: string | null
+          category_id: string
+          created_at: string
+          created_by: string | null
+          currency: string
+          donated_on: string
+          donor_id: string
+          exchange_rate: number
+          id: string
+          instrument_date: string | null
+          is_foreign: boolean
+          method_id: string
+          organization_id: string
+          plan_id: string
+          program_id: string | null
+          purpose_id: string | null
+          reference: string | null
+          remarks: string | null
+          source_id: string | null
+          status_id: string
+          tax_benefit: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          account_id?: string | null
+          amount: number
+          amount_inr?: never
+          bank_details?: string | null
+          category_id: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          donated_on: string
+          donor_id: string
+          exchange_rate?: number
+          id?: string
+          instrument_date?: string | null
+          is_foreign?: boolean
+          method_id: string
+          organization_id: string
+          plan_id: string
+          program_id?: string | null
+          purpose_id?: string | null
+          reference?: string | null
+          remarks?: string | null
+          source_id?: string | null
+          status_id: string
+          tax_benefit?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          account_id?: string | null
+          amount?: number
+          amount_inr?: never
+          bank_details?: string | null
+          category_id?: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          donated_on?: string
+          donor_id?: string
+          exchange_rate?: number
+          id?: string
+          instrument_date?: string | null
+          is_foreign?: boolean
+          method_id?: string
+          organization_id?: string
+          plan_id?: string
+          program_id?: string | null
+          purpose_id?: string | null
+          reference?: string | null
+          remarks?: string | null
+          source_id?: string | null
+          status_id?: string
+          tax_benefit?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "donations_organization_id_account_id_fkey"
+            columns: ["organization_id", "account_id"]
+            isOneToOne: false
+            referencedRelation: "payment_sources"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "donations_organization_id_category_id_fkey"
+            columns: ["organization_id", "category_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "donations_organization_id_donor_id_fkey"
+            columns: ["organization_id", "donor_id"]
+            isOneToOne: false
+            referencedRelation: "donors"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "donations_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "donations_organization_id_method_id_fkey"
+            columns: ["organization_id", "method_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "donations_organization_id_plan_id_fkey"
+            columns: ["organization_id", "plan_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "donations_organization_id_program_id_fkey"
+            columns: ["organization_id", "program_id"]
+            isOneToOne: false
+            referencedRelation: "programs"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "donations_organization_id_purpose_id_fkey"
+            columns: ["organization_id", "purpose_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "donations_organization_id_source_id_fkey"
+            columns: ["organization_id", "source_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "donations_organization_id_status_id_fkey"
+            columns: ["organization_id", "status_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      donor_beneficiaries: {
+        Row: {
+          beneficiary_id: string
+          created_at: string
+          created_by: string | null
+          donor_id: string
+          note: string | null
+          organization_id: string
+          since: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          beneficiary_id: string
+          created_at?: string
+          created_by?: string | null
+          donor_id: string
+          note?: string | null
+          organization_id: string
+          since?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          beneficiary_id?: string
+          created_at?: string
+          created_by?: string | null
+          donor_id?: string
+          note?: string | null
+          organization_id?: string
+          since?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "donor_beneficiaries_organization_id_beneficiary_id_fkey"
+            columns: ["organization_id", "beneficiary_id"]
+            isOneToOne: false
+            referencedRelation: "beneficiaries"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "donor_beneficiaries_organization_id_donor_id_fkey"
+            columns: ["organization_id", "donor_id"]
+            isOneToOne: false
+            referencedRelation: "donors"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "donor_beneficiaries_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      donor_engagements: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string | null
+          direction: string
+          donor_id: string
+          engaged_on: string
+          id: string
+          led_to_donation: boolean
+          medium_id: string
+          member_id: string
+          organization_id: string
+          plan_id: string | null
+          remarks: string | null
+          subject: string
+          type_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          direction: string
+          donor_id: string
+          engaged_on: string
+          id?: string
+          led_to_donation?: boolean
+          medium_id: string
+          member_id: string
+          organization_id: string
+          plan_id?: string | null
+          remarks?: string | null
+          subject: string
+          type_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          direction?: string
+          donor_id?: string
+          engaged_on?: string
+          id?: string
+          led_to_donation?: boolean
+          medium_id?: string
+          member_id?: string
+          organization_id?: string
+          plan_id?: string | null
+          remarks?: string | null
+          subject?: string
+          type_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "donor_engagements_organization_id_donor_id_fkey"
+            columns: ["organization_id", "donor_id"]
+            isOneToOne: false
+            referencedRelation: "donors"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "donor_engagements_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "donor_engagements_organization_id_medium_id_fkey"
+            columns: ["organization_id", "medium_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "donor_engagements_organization_id_member_id_fkey"
+            columns: ["organization_id", "member_id"]
+            isOneToOne: false
+            referencedRelation: "organization_members"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "donor_engagements_organization_id_plan_id_fkey"
+            columns: ["organization_id", "plan_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "donor_engagements_organization_id_type_id_fkey"
+            columns: ["organization_id", "type_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      donor_entries: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          data: NonNullable<Json>
+          donor_id: string
+          id: string
+          is_list: boolean
+          organization_id: string
+          section_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          data?: NonNullable<Json>
+          donor_id: string
+          id?: string
+          is_list?: boolean
+          organization_id: string
+          section_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          data?: NonNullable<Json>
+          donor_id?: string
+          id?: string
+          is_list?: boolean
+          organization_id?: string
+          section_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "donor_entries_organization_id_donor_id_fkey"
+            columns: ["organization_id", "donor_id"]
+            isOneToOne: false
+            referencedRelation: "donors"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "donor_entries_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "donor_entries_organization_id_section_id_fkey"
+            columns: ["organization_id", "section_id"]
+            isOneToOne: false
+            referencedRelation: "form_sections"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      donor_private: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          donor_id: string
+          organization_id: string
+          other_id_encrypted: string | null
+          other_id_last4: string | null
+          other_id_type: string | null
+          pan_encrypted: string | null
+          pan_hash: string | null
+          pan_last4: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          donor_id: string
+          organization_id: string
+          other_id_encrypted?: string | null
+          other_id_last4?: string | null
+          other_id_type?: string | null
+          pan_encrypted?: string | null
+          pan_hash?: string | null
+          pan_last4?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          donor_id?: string
+          organization_id?: string
+          other_id_encrypted?: string | null
+          other_id_last4?: string | null
+          other_id_type?: string | null
+          pan_encrypted?: string | null
+          pan_hash?: string | null
+          pan_last4?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "donor_private_organization_id_donor_id_fkey"
+            columns: ["organization_id", "donor_id"]
+            isOneToOne: false
+            referencedRelation: "donors"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "donor_private_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      donors: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          data: NonNullable<Json>
+          email: string | null
+          file_no: string
+          id: string
+          name: string
+          organization_id: string
+          phone: string | null
+          registered_on: string
+          status_id: string
+          tax_status_id: string
+          trashed_at: string | null
+          type_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          data?: NonNullable<Json>
+          email?: string | null
+          file_no: string
+          id?: string
+          name: string
+          organization_id: string
+          phone?: string | null
+          registered_on?: string
+          status_id: string
+          tax_status_id: string
+          trashed_at?: string | null
+          type_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          data?: NonNullable<Json>
+          email?: string | null
+          file_no?: string
+          id?: string
+          name?: string
+          organization_id?: string
+          phone?: string | null
+          registered_on?: string
+          status_id?: string
+          tax_status_id?: string
+          trashed_at?: string | null
+          type_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "donors_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "donors_organization_id_status_id_fkey"
+            columns: ["organization_id", "status_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "donors_organization_id_tax_status_id_fkey"
+            columns: ["organization_id", "tax_status_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "donors_organization_id_type_id_fkey"
+            columns: ["organization_id", "type_id"]
+            isOneToOne: false
+            referencedRelation: "record_types"
+            referencedColumns: ["organization_id", "id"]
           },
         ]
       }
@@ -2322,6 +3044,120 @@ export type Database = {
           },
         ]
       }
+      fundraising_settings: {
+        Row: {
+          bank_source_id: string | null
+          cash_limit: number
+          cash_source_id: string | null
+          corpus_category_id: string | null
+          created_at: string
+          created_by: string | null
+          foreign_source_id: string | null
+          general_category_id: string | null
+          grant_category_id: string | null
+          organization_id: string
+          signatory_name: string | null
+          signatory_title: string | null
+          tax_note: string
+          tax_note_hi: string
+          thanks_note: string
+          thanks_note_hi: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          bank_source_id?: string | null
+          cash_limit?: number
+          cash_source_id?: string | null
+          corpus_category_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          foreign_source_id?: string | null
+          general_category_id?: string | null
+          grant_category_id?: string | null
+          organization_id: string
+          signatory_name?: string | null
+          signatory_title?: string | null
+          tax_note: string
+          tax_note_hi: string
+          thanks_note?: string
+          thanks_note_hi?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          bank_source_id?: string | null
+          cash_limit?: number
+          cash_source_id?: string | null
+          corpus_category_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          foreign_source_id?: string | null
+          general_category_id?: string | null
+          grant_category_id?: string | null
+          organization_id?: string
+          signatory_name?: string | null
+          signatory_title?: string | null
+          tax_note?: string
+          tax_note_hi?: string
+          thanks_note?: string
+          thanks_note_hi?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fundraising_settings_organization_id_bank_source_id_fkey"
+            columns: ["organization_id", "bank_source_id"]
+            isOneToOne: false
+            referencedRelation: "payment_sources"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "fundraising_settings_organization_id_cash_source_id_fkey"
+            columns: ["organization_id", "cash_source_id"]
+            isOneToOne: false
+            referencedRelation: "payment_sources"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "fundraising_settings_organization_id_corpus_category_id_fkey"
+            columns: ["organization_id", "corpus_category_id"]
+            isOneToOne: false
+            referencedRelation: "finance_categories"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "fundraising_settings_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fundraising_settings_organization_id_foreign_source_id_fkey"
+            columns: ["organization_id", "foreign_source_id"]
+            isOneToOne: false
+            referencedRelation: "payment_sources"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "fundraising_settings_organization_id_general_category_id_fkey"
+            columns: ["organization_id", "general_category_id"]
+            isOneToOne: false
+            referencedRelation: "finance_categories"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "fundraising_settings_organization_id_grant_category_id_fkey"
+            columns: ["organization_id", "grant_category_id"]
+            isOneToOne: false
+            referencedRelation: "finance_categories"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
       goal_sheets: {
         Row: {
           beneficiary_id: string
@@ -2535,6 +3371,93 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      in_kind_donations: {
+        Row: {
+          cancel_reason: string | null
+          cancelled_at: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          donated_on: string
+          donor_id: string
+          id: string
+          item_id: string
+          organization_id: string
+          quantity: number
+          remarks: string | null
+          unit_id: string
+          updated_at: string
+          updated_by: string | null
+          value_inr: number
+        }
+        ComputedFields: never
+        Insert: {
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          donated_on: string
+          donor_id: string
+          id?: string
+          item_id: string
+          organization_id: string
+          quantity: number
+          remarks?: string | null
+          unit_id: string
+          updated_at?: string
+          updated_by?: string | null
+          value_inr: number
+        }
+        Update: {
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          donated_on?: string
+          donor_id?: string
+          id?: string
+          item_id?: string
+          organization_id?: string
+          quantity?: number
+          remarks?: string | null
+          unit_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          value_inr?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "in_kind_donations_organization_id_donor_id_fkey"
+            columns: ["organization_id", "donor_id"]
+            isOneToOne: false
+            referencedRelation: "donors"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "in_kind_donations_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "in_kind_donations_organization_id_item_id_fkey"
+            columns: ["organization_id", "item_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "in_kind_donations_organization_id_unit_id_fkey"
+            columns: ["organization_id", "unit_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
           },
         ]
       }
@@ -3748,6 +4671,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           description: string | null
+          donor_id: string | null
           ends_on: string | null
           funder: string | null
           id: string
@@ -3768,6 +4692,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           description?: string | null
+          donor_id?: string | null
           ends_on?: string | null
           funder?: string | null
           id?: string
@@ -3787,6 +4712,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           description?: string | null
+          donor_id?: string | null
           ends_on?: string | null
           funder?: string | null
           id?: string
@@ -3807,6 +4733,13 @@ export type Database = {
             columns: ["organization_id", "branch_id"]
             isOneToOne: false
             referencedRelation: "branches"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "programs_organization_id_donor_id_fkey"
+            columns: ["organization_id", "donor_id"]
+            isOneToOne: false
+            referencedRelation: "donors"
             referencedColumns: ["organization_id", "id"]
           },
           {
@@ -4862,6 +5795,14 @@ export type Database = {
         }[]
       }
       can_open_file: { Args: { p_file: string }; Returns: boolean }
+      cancel_in_kind: {
+        Args: { p_gift: string; p_reason: string }
+        Returns: undefined
+      }
+      cancel_receipt: {
+        Args: { p_reason: string; p_receipt: string }
+        Returns: undefined
+      }
       claim_counts: {
         Args: { p_org: string }
         Returns: {
@@ -4896,6 +5837,42 @@ export type Database = {
           p_total: number
         }
         Returns: string
+      }
+      donation_accounts: {
+        Args: { p_org: string }
+        Returns: {
+          active: boolean
+          id: string
+          name: string
+        }[]
+      }
+      donation_finance_categories: {
+        Args: { p_org: string }
+        Returns: {
+          active: boolean
+          id: string
+          name: string
+        }[]
+      }
+      donation_summary: {
+        Args: { p_from: string; p_org: string; p_to: string }
+        Returns: {
+          amount: number
+          key: string
+          month_amount: number
+          n: number
+          part: string
+        }[]
+      }
+      donation_tax_check: { Args: { p_donation: string }; Returns: string }
+      donor_totals: {
+        Args: { p_above?: number; p_from: string; p_org: string; p_to: string }
+        Returns: {
+          donor_id: string
+          last_on: string
+          n: number
+          total: number
+        }[]
       }
       entry_checks: {
         Args: { p_ids: string[]; p_org: string }
@@ -4949,6 +5926,8 @@ export type Database = {
           year_start: string
         }[]
       }
+      issue_in_kind_receipt: { Args: { p_gift: string }; Returns: string }
+      issue_receipt: { Args: { p_donation: string }; Returns: string }
       move_beneficiary: {
         Args: {
           p_beneficiary: string
@@ -5041,6 +6020,10 @@ export type Database = {
         }[]
       }
       read_flash_updates: { Args: { p_org: string }; Returns: undefined }
+      receipt_sent: {
+        Args: { p_receipt: string; p_to: string }
+        Returns: undefined
+      }
       return_claim: {
         Args: { p_bill: string; p_note: string }
         Returns: undefined
@@ -5107,6 +6090,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      set_donation_status: {
+        Args: {
+          p_ids: string[]
+          p_on?: string
+          p_org: string
+          p_reason?: string
+          p_status: string
+        }
+        Returns: number
+      }
       set_field_types: {
         Args: { p_field: string; p_types: string[] }
         Returns: undefined
@@ -5144,6 +6137,18 @@ export type Database = {
       unlock_tally_export: {
         Args: { p_export: string; p_reason: string }
         Returns: number
+      }
+      upcoming_occasions: {
+        Args: { p_days?: number; p_org: string }
+        Returns: {
+          donor_id: string
+          email: string
+          falls_on: string
+          name: string
+          occasion: string
+          phone: string
+          relationship: string
+        }[]
       }
     }
     Enums: {

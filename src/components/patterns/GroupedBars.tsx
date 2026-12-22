@@ -13,7 +13,7 @@ type Props = {
 };
 
 const H = 240;
-const PAD = { l: 44, r: 8, t: 12, b: 30 };
+const EDGE = { r: 8, t: 12, b: 30 };
 const COLOURS = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--series-4)'];
 
 /** A bar that is round on top and flat where it stands. */
@@ -50,6 +50,8 @@ export function GroupedBars({ title, groups, series, tableLabel, emptyLabel, tot
   const total = groups.reduce((s, g) => s + g.values.reduce((a, b) => a + b, 0), 0);
   if (!groups.length || total === 0) return <p className="text-sm text-muted-foreground">{emptyLabel}</p>;
   const max = niceMax(Math.max(...groups.flatMap((g) => g.values)));
+  // The left edge is as wide as the longest number on the axis, such as 2,00,000.
+  const PAD = { ...EDGE, l: Math.max(44, format(max).length * 6.5 + 14) };
   const bottom = H - PAD.b;
   const step = (W - PAD.l - PAD.r) / groups.length;
   const n = series.length;

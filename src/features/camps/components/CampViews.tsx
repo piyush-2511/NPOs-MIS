@@ -12,6 +12,7 @@ import { Form, FormDialog, FormGrid, FormSection, SelectField, TextAreaField, Te
 import { PlainTable } from '@/components/patterns/PlainTable';
 import { Button } from '@/components/ui/button';
 import { Card, CardBar } from '@/components/ui/card';
+import { DonorPicker } from '@/features/donors/components/DonorPicker';
 import { PlacePicker } from '@/features/place-list/components/PlacePicker';
 import type { Place } from '@/features/place-list/queries';
 import { WhoPicker } from '@/features/service-work/components/WhoPicker';
@@ -53,7 +54,7 @@ export function CampForm({ camp, place, choices, today, onDone }: { camp?: CampR
   return (
     <Form
       error={error}
-      onSubmit={(v) => save(() => saveCampAction({ ...v, id: camp?.id } as unknown as Parameters<typeof saveCampAction>[0]), (id) => {
+      onSubmit={(v) => save(() => saveCampAction({ ...v, id: camp?.id, ...(choices.pickDonor ? { donor_id: v.donor_id ?? '' } : {}) } as unknown as Parameters<typeof saveCampAction>[0]), (id) => {
         toast.success(tc('saved', { name: String(v.name) }));
         if (onDone) onDone(); else router.push(`/program/camps/${id}`);
       })}
@@ -68,6 +69,7 @@ export function CampForm({ camp, place, choices, today, onDone }: { camp?: CampR
           <SelectField name="program_id" label={t('program')} options={activeOptions(choices.programs, (x) => x.name, camp?.program_id ?? undefined)} empty={tc('choose')} defaultValue={camp?.program_id ?? ''} error={fields.program_id} />
           <TextField name="starts_on" type="date" label={t('startDate')} required defaultValue={camp?.starts_on ?? today} error={fields.starts_on} />
           <TextField name="ends_on" type="date" label={t('endDate')} required defaultValue={camp?.ends_on ?? today} error={fields.ends_on} />
+          {choices.pickDonor && <DonorPicker label={t('donor')} start={camp?.donor_id ? [{ id: camp.donor_id, name: camp.funder ?? '' }] : []} hint={t('donorHint')} error={fields.donor_id} />}
           <TextField name="funder" label={t('funder')} maxLength={160} defaultValue={camp?.funder ?? ''} error={fields.funder} />
           <FileBox name="file_id" label={t('file')} value={camp?.file_id} error={fields.file_id} onBusy={setBusy} />
           <PlacePicker name="place_id" label={t('place')} states={choices.states} chain={place} />

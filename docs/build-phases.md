@@ -152,7 +152,7 @@ Indicators, milestones, case notes and follow-ups were in the old app but aren't
 
 **Done when:** a beneficiary can be registered, given a service and found in a report.
 
-**State on 22 December 2026:** 4A to 4H are built and tested, not committed. In a real browser, a throwaway NGO registered a beneficiary, gave a service and found it on the dashboard and in the Excel report. The NGO was then deleted. Database tests `0001` to `0006` pass (306 checks) on a fresh database with every migration, and so do 166 unit tests, the Hindi text check, lint and the build.
+**State on 22 December 2026:** 4A to 4H are built, tested and committed. In a real browser, a throwaway NGO registered a beneficiary, gave a service and found it on the dashboard and in the Excel report. The NGO was then deleted. Database tests `0001` to `0006` pass (306 checks) on a fresh database with every migration, and so do 166 unit tests, the Hindi text check, lint and the build.
 
 Still to do: the old folders `src/features/{beneficiaries,services,batches,assessments,places}` are no longer used by Program pages and can be removed once nothing else imports them.
 
@@ -160,13 +160,24 @@ Still to do: the old folders `src/features/{beneficiaries,services,batches,asses
 
 | Part | Work | Main files |
 |---|---|---|
-| 5A | Donors: list, form, file, tags | `0026_donors.sql`, `src/features/donors/` |
+| 5A | Donors: list, form, file, PAN kept encrypted. Donor as funder of programs and camps | `0026_donors.sql`, `src/features/donors/` |
 | 5B | Donations, other currencies, status changes, automatic Finance entry | `0027_donations.sql`, `src/features/donations/` |
-| 5C | Numbered PDF receipts in Hindi and English, sent by email | `0028_receipts.sql`, `src/lib/pdf/DonationReceipt.tsx`, `src/lib/email/templates/` |
-| 5D | Non-financial donations, donor to beneficiary links, engagement | `0029_donor_links.sql`, `src/features/in-kind/`, `donor-links/`, `engagements/` |
+| 5C | Numbered PDF receipts in Hindi and English, sent by email | `0028_receipts.sql`, `src/lib/pdf/templates/DonationReceipt.tsx`, `src/lib/email/templates/ReceiptEmail.tsx` |
+| 5D | Donations of goods, donor to beneficiary links, engagement | `0029_donor_links.sql`, `src/features/in-kind/`, `donor-links/`, `engagements/` |
 | 5E | Donation summary and donor reports | `src/features/donor-reports/` |
 
+**Rules**
+
+- A donation goes to Finance when its status behaves as "received", and leaves it again when the money turns out not to be there. After the Tally export it can no longer change.
+- A valid receipt locks the amount. To correct it, cancel the receipt and give a new one. A cancelled receipt keeps its number.
+- Receipts have three number series: Indian, foreign (FCRA) and goods.
+- The tax wording and the cash limit are settings, not code. From April 2026 the Income-tax Act, 2025 replaced section 80G with section 133, and Forms 10BD and 10BE with Forms 113 and 114.
+
 **Done when:** a donation gives a correct receipt and one Finance entry. Your CA must approve the receipt wording before real use.
+
+**State on 22 December 2026:** 5A to 5E are built and tested, migrations `0026` to `0029` are on `impactos-dev`. In a real browser, a throwaway NGO added a donor, recorded a donation, got one Finance entry and a numbered receipt in both languages, and emailed it. When the payment failed, the receipt was cancelled and the Finance entry went away. The NGO was then deleted. Database tests `0001` to `0007` pass (383 checks), and so do 180 unit tests, the Hindi text check, lint and the build.
+
+Not tried in the browser: saving a PAN, a foreign donation, and choosing a donor as funder of a program or camp. The CA has not approved the wording yet.
 
 ## Phase 6. Marketing
 

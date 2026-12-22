@@ -2,15 +2,15 @@
 
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { PencilIcon, PlusIcon, Trash2Icon } from 'lucide-react';
+import { PlusIcon, Trash2Icon } from 'lucide-react';
 import { toast } from 'sonner';
-import { FlexSectionFields } from '@/components/patterns/FlexFields';
+import { FlexListTab, FlexSingleTab } from '@/components/patterns/FlexTabs';
 import { Form, FormDialog, FormGrid, SelectField, TextAreaField, TextField, useQuickSave, useSave } from '@/components/patterns/Form';
 import { PlainTable } from '@/components/patterns/PlainTable';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardBar } from '@/components/ui/card';
-import { readFlex, showFlex, type FlexSection } from '@/lib/forms/flex-values';
+import type { FlexSection } from '@/lib/forms/flex-values';
 import type { Locale } from '@/lib/i18n/config';
 import { formatDate } from '@/lib/i18n/format';
 import { activeOptions } from '@/lib/forms/options';
@@ -21,79 +21,14 @@ import type { Entry } from '../queries';
 
 /** A tab filled in once, such as Demographics. */
 export function SingleTab({ beneficiaryId, section, entry, canEdit }: { beneficiaryId: string; section: FlexSection; entry?: Entry; canEdit: boolean }) {
-  const tc = useTranslations('admin');
-  const { pending, error, fields, save } = useSave();
-  const [busy, setBusy] = useState(false);
-  return (
-    <Card>
-      <CardBar>{section.name}</CardBar>
-      <Form
-        error={error}
-        onSubmit={(_, fd) => save(() => saveEntryAction({ beneficiary_id: beneficiaryId, section_id: section.id, values: readFlex(section.fields, fd) }), () => toast.success(tc('saved', { name: section.name })))}
-      >
-        <fieldset disabled={!canEdit} className="contents">
-          <FlexSectionFields fields={section.fields} values={entry?.data ?? {}} errors={fields} onBusy={setBusy} />
-        </fieldset>
-        {canEdit && <div className="flex justify-end"><Button type="submit" disabled={pending || busy}>{pending ? tc('saving') : tc('save')}</Button></div>}
-      </Form>
-    </Card>
-  );
+  return <FlexSingleTab section={section} entry={entry} canEdit={canEdit} onSave={(_, values) => saveEntryAction({ beneficiary_id: beneficiaryId, section_id: section.id, values })} />;
 }
 
-/** A tab with many rows, such as Family Members. The table shows the fields marked "show in list", or the first five. */
+/** A tab with many rows, such as Family Members. */
 export function ListTab({ beneficiaryId, section, entries, canEdit }: { beneficiaryId: string; section: FlexSection; entries: Entry[]; canEdit: boolean }) {
-  const t = useTranslations('work.ben');
-  const tw = useTranslations('work');
-  const tc = useTranslations('admin');
-  const [editing, setEditing] = useState<Entry | 'new' | null>(null);
-  const { pending: removing, run } = useQuickSave();
-  const marked = section.fields.filter((f) => f.showInList);
-  const columns = (marked.length ? marked : section.fields).slice(0, 6);
   return (
-    <Card>
-      <CardBar>
-        {section.name}
-        {canEdit && <Button size="sm" variant="quiet" onClick={() => setEditing('new')}><PlusIcon aria-hidden /> {t('addRow')}</Button>}
-      </CardBar>
-      <PlainTable
-        caption={section.name} empty={t('noRows')}
-        headers={[...columns.map((f) => f.label), ...(canEdit ? [tc('actions')] : [])]}
-        rows={entries.map((e) => ({
-          key: e.id,
-          cells: [
-            ...columns.map((f) => (f.type === 'file' && e.data[f.key]
-              ? <a key={f.id} href={`/api/files/${String(e.data[f.key])}`} target="_blank" rel="noreferrer">{tw('form.savedFile')}</a>
-              : showFlex(f, e.data[f.key], tw('yes'), tw('no')))),
-            ...(canEdit ? [
-              <div key="a" className="flex gap-1">
-                <Button variant="ghost" size="sm" onClick={() => setEditing(e)} aria-label={t('editRow')}><PencilIcon aria-hidden /></Button>
-                <Button variant="ghost" size="sm" disabled={removing} aria-label={t('deleteRow')}
-                  onClick={() => window.confirm(t('deleteRowAsk')) && run(() => deleteEntryAction({ id: e.id }), () => toast.success(t('rowDeleted')))}>
-                  <Trash2Icon aria-hidden />
-                </Button>
-              </div>,
-            ] : []),
-          ],
-        }))}
-      />
-      {editing && <RowDialog beneficiaryId={beneficiaryId} section={section} entry={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
-    </Card>
-  );
-}
-
-function RowDialog({ beneficiaryId, section, entry, onClose }: { beneficiaryId: string; section: FlexSection; entry?: Entry; onClose: () => void }) {
-  const tc = useTranslations('admin');
-  const { pending, error, fields, save } = useSave();
-  return (
-    <FormDialog
-      title={section.name} onClose={onClose} pending={pending} error={error} submitLabel={tc('save')}
-      onSubmit={(_, fd) => save(() => saveEntryAction({ beneficiary_id: beneficiaryId, section_id: section.id, entry_id: entry?.id, values: readFlex(section.fields, fd) }), () => {
-        toast.success(tc('saved', { name: section.name }));
-        onClose();
-      })}
-    >
-      <FlexSectionFields fields={section.fields} values={entry?.data ?? {}} errors={fields} />
-    </FormDialog>
+    <FlexListTab section={section} entries={entries} canEdit={canEdit} onDelete={(id) => deleteEntryAction({ id })}
+      onSave={(entry_id, values) => saveEntryAction({ beneficiary_id: beneficiaryId, section_id: section.id, entry_id, values })} />
   );
 }
 

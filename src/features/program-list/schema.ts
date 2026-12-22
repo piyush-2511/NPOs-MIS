@@ -7,6 +7,8 @@ export const programSchema = z
     name: name(2, 160),
     theme_id: id.or(z.literal('')).refine((v) => v, 'required'),
     funder: optional(),
+    /** Left out when the person may not see donors, so a chosen donor stays. */
+    donor_id: z.union([z.literal('').transform(() => null), id]).nullish(),
     branch_id: id.or(z.literal('')).refine((v) => v, 'required'),
     manager_id: id.or(z.literal('')).refine((v) => v, 'required'),
     status_id: id.or(z.literal('')).refine((v) => v, 'required'),

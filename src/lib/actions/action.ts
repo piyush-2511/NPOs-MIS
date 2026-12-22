@@ -72,6 +72,13 @@ export function checkUnique(res: { error: PgError | null }, field: string, messa
   check(res);
 }
 
+/** Like check(), but a choice that our own database rules refused is shown under its box: they put the column in `details`. */
+export function checkField(res: { error: (PgError & { details?: string | null }) | null }): void {
+  const e = res.error;
+  if (e?.code === 'P0001' && e.hint && /^[a-z_]+$/.test(e.details ?? '')) throw new ActionError('invalid', undefined, { [e.details!]: e.hint });
+  check(res);
+}
+
 /** The database makes the internal `key` of a new row from its name, but the generated types ask for it. */
 export const keyIsMade = <T extends object>(row: T) => row as T & { key: string };
 

@@ -166,11 +166,11 @@ Donors, employees, volunteers and programs will use the same set-up in their pha
 | Table | What it holds |
 |---|---|
 | `donors` | File number, type, category, contact, tax status, source |
-| `donor_private` | PAN and other ID details (private, encrypted) |
+| `donor_private` | PAN and one other ID (encrypted), with a keyed hash to find the same PAN again |
 | `donor_entries` | Tabs of the donor file: addresses, documents, occasions and the admin's own |
 | `donations` | Amount, currency, rate, rupee value, method, plan, purpose, status |
-| `donation_receipts` | Number, 80G or FCRA series, PDF, sent on, cancelled |
-| `in_kind_donations` | Items, units, value |
+| `donation_receipts` | Number, series (Indian, FCRA, goods), a copy of the facts, sent on, cancelled. The PDF is made from the copy |
+| `in_kind_donations` | Items, quantity, units, value |
 | `donor_beneficiaries` | Donor to Beneficiary links |
 | `donor_engagements` | Calls, letters, proposals |
 

@@ -11,19 +11,19 @@ insert into auth.users (id, email, email_confirmed_at) values
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000b1"}';
 select set_config('t.b', public.create_organization('Org B', 'B', 'org-b')::text, true);
-select set_config('t.b_type', (select id::text from public.record_types where key = 'village'), true);
+select set_config('t.b_type', (select id::text from public.record_types where entity = 'beneficiary' and key = 'village'), true);
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a1"}';
 select set_config('t.a', public.create_organization('Org A', 'A', 'org-a')::text, true);
 insert into public.branches (organization_id, name, code) values (current_setting('t.a')::uuid, 'Barhi', 'BRH');
 select set_config('t.ho', (select id::text from public.branches where code = 'HO'), true);
 select set_config('t.brh', (select id::text from public.branches where code = 'BRH'), true);
-select set_config('t.village', (select id::text from public.record_types where key = 'village'), true);
-select set_config('t.person', (select id::text from public.record_types where key = 'individual'), true);
-select set_config('t.main', (select id::text from public.form_sections where key = 'personal_details'), true);
+select set_config('t.village', (select id::text from public.record_types where entity = 'beneficiary' and key = 'village'), true);
+select set_config('t.person', (select id::text from public.record_types where entity = 'beneficiary' and key = 'individual'), true);
+select set_config('t.main', (select id::text from public.form_sections where entity = 'beneficiary' and key = 'personal_details'), true);
 select set_config('t.addr', '{"address_first_line":"Main Road","country":"india","state":"jharkhand","district":"Hazaribagh","city_or_taluk":"Barhi"}', true);
 
-select is((select array_agg(name order by sort) from public.record_types), array['Individual', 'School', 'Village'], 'a new NGO starts with the types from the mock');
-select ok((select count(*) from public.form_fields) > 150, 'and all fields of the beneficiary file');
+select is((select array_agg(name order by sort) from public.record_types where entity = 'beneficiary'), array['Individual', 'School', 'Village'], 'a new NGO starts with the types from the mock');
+select ok((select count(*) from public.form_fields where entity = 'beneficiary') > 150, 'and all fields of the beneficiary file');
 
 -- ---------- the starting form ----------
 insert into public.beneficiaries (organization_id, type_id, name, branch_id, data)
@@ -71,7 +71,7 @@ insert into public.beneficiary_entries (organization_id, beneficiary_id, section
 select is((select count(*)::int from public.beneficiary_entries), 2, 'a new list tab takes many rows');
 select throws_ok($$ insert into public.beneficiary_entries (organization_id, beneficiary_id, section_id, data) values (current_setting('t.a')::uuid, current_setting('t.g1')::uuid, current_setting('t.loans')::uuid, '{}') $$, '22023', 'Loan Amount is needed', 'its required field is enforced');
 select throws_ok($$ insert into public.beneficiary_entries (organization_id, beneficiary_id, section_id, data) values (current_setting('t.a')::uuid, current_setting('t.v1')::uuid, current_setting('t.loans')::uuid, jsonb_build_object(current_setting('t.amt'), 1)) $$, '22023', '"Loans" is not used for this type of beneficiary', 'a tab can be for some types only');
-select set_config('t.rem', (select id::text from public.form_sections where key = 'remarks'), true);
+select set_config('t.rem', (select id::text from public.form_sections where entity = 'beneficiary' and key = 'remarks'), true);
 insert into public.beneficiary_entries (organization_id, beneficiary_id, section_id, data) values (current_setting('t.a')::uuid, current_setting('t.v1')::uuid, current_setting('t.rem')::uuid, '{"remarks__remarks":"Good road"}');
 select throws_ok($$ insert into public.beneficiary_entries (organization_id, beneficiary_id, section_id, data) values (current_setting('t.a')::uuid, current_setting('t.v1')::uuid, current_setting('t.rem')::uuid, '{}') $$, '23505', null, 'a tab that is filled once has one row');
 
@@ -139,7 +139,7 @@ select throws_ok($$ insert into public.record_types (organization_id, entity, na
 
 -- ---------- private tabs ----------
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a1"}';
-select set_config('t.med', (select id::text from public.form_sections where key = 'medical_details'), true);
+select set_config('t.med', (select id::text from public.form_sections where entity = 'beneficiary' and key = 'medical_details'), true);
 insert into public.beneficiary_entries (organization_id, beneficiary_id, section_id, data) values (current_setting('t.a')::uuid, current_setting('t.p1')::uuid, current_setting('t.med')::uuid, '{"medical_details__allergies":"Penicillin"}');
 select ok(not exists (select 1 from public.audit_log where table_name = 'beneficiary_entries' and changes::text like '%Penicillin%'), 'health details are not copied into the history');
 select lives_ok($$ select public.move_beneficiary(current_setting('t.p1')::uuid, current_setting('t.brh')::uuid, current_date, 'Family moved') $$, 'an admin moves a beneficiary');

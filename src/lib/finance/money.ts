@@ -35,3 +35,27 @@ export function amountInWords(amount: number): string {
   const whole = Math.floor(paise / 100);
   return `Rupees ${whole ? words(whole) : 'Zero'}${paise % 100 ? ` and ${below100(paise % 100)} Paise` : ''} Only`;
 }
+
+// Hindi has its own word for every number up to 99.
+const HINDI = 'शून्य एक दो तीन चार पाँच छह सात आठ नौ दस ग्यारह बारह तेरह चौदह पंद्रह सोलह सत्रह अठारह उन्नीस बीस इक्कीस बाईस तेईस चौबीस पच्चीस छब्बीस सत्ताईस अट्ठाईस उनतीस तीस इकतीस बत्तीस तैंतीस चौंतीस पैंतीस छत्तीस सैंतीस अड़तीस उनतालीस चालीस इकतालीस बयालीस तैंतालीस चवालीस पैंतालीस छियालीस सैंतालीस अड़तालीस उनचास पचास इक्यावन बावन तिरेपन चौवन पचपन छप्पन सत्तावन अट्ठावन उनसठ साठ इकसठ बासठ तिरेसठ चौंसठ पैंसठ छियासठ सड़सठ अड़सठ उनहत्तर सत्तर इकहत्तर बहत्तर तिहत्तर चौहत्तर पचहत्तर छिहत्तर सतहत्तर अठहत्तर उन्यासी अस्सी इक्यासी बयासी तिरासी चौरासी पचासी छियासी सतासी अट्ठासी नवासी नब्बे इक्यानवे बानवे तिरानवे चौरानवे पचानवे छियानवे सत्तानवे अट्ठानवे निन्यानवे'.split(' ');
+
+function hindiWords(n: number): string {
+  const parts: string[] = [];
+  const crore = Math.floor(n / 1e7);
+  if (crore) parts.push(`${hindiWords(crore)} करोड़`);
+  const lakh = Math.floor((n % 1e7) / 1e5);
+  if (lakh) parts.push(`${HINDI[lakh]} लाख`);
+  const thousand = Math.floor((n % 1e5) / 1000);
+  if (thousand) parts.push(`${HINDI[thousand]} हज़ार`);
+  const hundred = Math.floor((n % 1000) / 100);
+  if (hundred) parts.push(`${HINDI[hundred]} सौ`);
+  if (n % 100) parts.push(HINDI[n % 100]!);
+  return parts.join(' ');
+}
+
+/** "एक लाख पच्चीस हज़ार पचास रुपये और पचास पैसे मात्र", for papers in Hindi. */
+export function amountInWordsHindi(amount: number): string {
+  const paise = toPaise(amount);
+  const whole = Math.floor(paise / 100);
+  return `${whole ? hindiWords(whole) : HINDI[0]} रुपये${paise % 100 ? ` और ${HINDI[paise % 100]} पैसे` : ''} मात्र`;
+}

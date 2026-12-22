@@ -53,7 +53,8 @@
       "parametersLists": "Dropdown Lists",
       "parametersNumbering": "Numbering",
       "departments": "Departments",
-      "flashUpdates": "Flash Updates"
+      "flashUpdates": "Flash Updates",
+      "parametersDonor": "Donor Parameters"
     },
     "finance": {
       "title": "Finance",
@@ -67,6 +68,17 @@
       "categories": "Categories",
       "sources": "Payment Sources",
       "settings": "Finance Settings"
+    },
+    "fundraising": {
+      "title": "Fundraising",
+      "donors": "Donors",
+      "donations": "Donations",
+      "inKind": "Goods",
+      "summary": "Donation Summary",
+      "links": "Donors and Beneficiaries",
+      "engagements": "Engagement",
+      "reports": "Donor Reports",
+      "settings": "Settings"
     }
   },
   "shell": {

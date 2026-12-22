@@ -5,36 +5,13 @@ import { action, check, must, numberIsMade } from '@/lib/actions/action';
 import { ActionError } from '@/lib/actions/errors';
 import { encryptSecret } from '@/lib/crypto/encrypt';
 import { loadFlexForm } from '@/lib/forms/flex';
-import { checkFlex, shownSections, splitFlex, type FlexField, type FlexValue } from '@/lib/forms/flex-values';
+import { flexCheck, mergeFlex, savedValues } from '@/lib/forms/flex-save';
+import { checkFlex, shownSections, splitFlex } from '@/lib/forms/flex-values';
 import { hasPermission } from '@/lib/authz/permissions';
-import type { Json } from '@/lib/supabase/database.types';
 import {
   bankSchema, beneficiarySchema, consentSchema, deleteEntrySchema, entrySchema, findSchema, joinProgramSchema, leaveProgramSchema,
   moveSchema, trashSchema, withdrawConsentSchema,
 } from './schema';
-
-type PgError = { code?: string; details?: string | null; message?: string; hint?: string | null };
-
-/** A value the database refused is shown under its field. Other problems become a message at the bottom. */
-function flexCheck(res: { error: PgError | null }, keys: string[]) {
-  const e = res.error;
-  if (e?.code === '22023' && e.details && keys.includes(e.details)) throw new ActionError('invalid', undefined, { [e.details]: 'invalid' });
-  check(res);
-}
-
-/** The saved values of these fields, under their field keys, so a hidden choice stays valid. */
-function savedValues(fields: FlexField[], row: Record<string, unknown> | null, data: Record<string, unknown>) {
-  const out: Record<string, unknown> = { ...data };
-  if (row) for (const f of fields) if (f.core) out[f.key] = row[f.core];
-  return out;
-}
-
-/** Keeps the saved answers of fields the form did not show (hidden, or for another type). */
-function merge(shown: FlexField[], old: Record<string, unknown>, data: Record<string, FlexValue>): { [key: string]: Json } {
-  const keys = new Set(shown.filter((f) => !f.core).map((f) => f.key));
-  const kept = Object.fromEntries(Object.entries(old).filter(([k]) => !keys.has(k)));
-  return { ...kept, ...data } as { [key: string]: Json };
-}
 
 export const saveBeneficiaryAction = action({ schema: beneficiarySchema }, async (input, ctx) => {
   if (!hasPermission(ctx.permissions, input.id ? 'program.beneficiary.edit' : 'program.beneficiary.add')) throw new ActionError('forbidden');
@@ -61,7 +38,7 @@ export const saveBeneficiaryAction = action({ schema: beneficiarySchema }, async
   const keys = all.map((f) => f.key);
   if (!old) {
     const res = await ctx.supabase.from('beneficiaries').insert(numberIsMade({
-      organization_id: ctx.orgId, type_id: input.type_id, data: merge(fields, {}, data),
+      organization_id: ctx.orgId, type_id: input.type_id, data: mergeFlex(fields, {}, data),
       name: String(core.name ?? ''), branch_id: String(core.branch_id ?? ''), status_id: String(core.status_id ?? ''),
       registered_on: (core.registered_on as string | null) ?? undefined, phone: (core.phone as string | null) ?? null,
       manager_id: (core.manager_id as string | null) ?? null, photo_file_id: (core.photo_file_id as string | null) ?? null,
@@ -71,7 +48,7 @@ export const saveBeneficiaryAction = action({ schema: beneficiarySchema }, async
     return res.data!.id;
   }
   const res = await ctx.supabase.from('beneficiaries').update({
-    type_id: input.type_id, data: merge(fields, old.data as Record<string, unknown>, data),
+    type_id: input.type_id, data: mergeFlex(fields, old.data as Record<string, unknown>, data),
     name: String(core.name ?? old.name), registered_on: (core.registered_on as string | null) ?? old.registered_on,
     phone: (core.phone as string | null) ?? null, manager_id: (core.manager_id as string | null) ?? null,
     photo_file_id: (core.photo_file_id as string | null) ?? null,
@@ -104,7 +81,7 @@ export const saveEntryAction = action({ permission: 'program.beneficiary.edit', 
   const { values, errors } = checkFlex(section.fields, input.values, existing?.data ?? {});
   if (Object.keys(errors).length) throw new ActionError('invalid', undefined, errors);
   const { data } = splitFlex(section.fields, values);
-  const merged = merge(section.fields, existing?.data ?? {}, data);
+  const merged = mergeFlex(section.fields, existing?.data ?? {}, data);
   const keys = section.fields.map((f) => f.key);
   if (existing) flexCheck(await ctx.supabase.from('beneficiary_entries').update({ data: merged }).eq('id', existing.id), keys);
   else flexCheck(await ctx.supabase.from('beneficiary_entries').insert({ organization_id: ctx.orgId, beneficiary_id: ben.id, section_id: section.id, data: merged }), keys);

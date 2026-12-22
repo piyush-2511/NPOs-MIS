@@ -13,6 +13,8 @@ export const campSchema = z.object({
   starts_on: date,
   ends_on: date,
   funder: optional(160),
+  /** Left out when the person may not see donors, so a chosen donor stays. */
+  donor_id: z.union([z.literal('').transform(() => null), id]).nullish(),
   file_id: optionalId,
   note: optional(2000),
 }).refine((v) => v.ends_on >= v.starts_on, { path: ['ends_on'], message: 'endBeforeStart' });
