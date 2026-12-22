@@ -238,11 +238,24 @@ Not tried: a payroll for many people at once, and photos on the ID card.
 |---|---|---|
 | 8A | Board and association members | `0041_board_members.sql`, `src/features/board/`, `association-members/` |
 | 8B | Meetings, attendance, minutes, resolutions | `0042_meetings.sql`, `src/features/meetings/`, `resolutions/` |
-| 8C | Policies and declarations | `0043_policies.sql`, `src/features/policies/` |
-| 8D | Registrations, filings, reminder emails | `0044_compliance.sql`, `src/features/registrations/`, `filings/`, a daily job |
+| 8C | Policies and declarations | `0043_policies.sql`, `0046_policy_text.sql`, `src/features/policies/`, `src/app/(app)/policies/` |
+| 8D | Registrations, filings, reminder emails | `0044_compliance.sql`, `src/features/registrations/`, `filings/`, `src/lib/jobs/functions/compliance-reminders.ts` |
 | 8E | NGO readiness and overview | `0045_readiness.sql`, `src/features/readiness/`, `governance-overview/` |
 
 **Done when:** signed minutes can't be changed, and an overdue filing shows on the overview.
+
+**Rules**
+
+- Signed minutes are locked for everybody, also for the server. That covers the meeting, its attendance, its resolutions and the text. Only the follow-up of a resolution stays open.
+- Minutes can be signed only when enough people were present. The percentages are in Governance Settings and must match your own trust deed or bylaws.
+- A membership fee also becomes income in Finance, where it waits for approval like any other entry.
+- People accept one version of a policy. Another file, or another summary when there is no file, needs a new version, and then everyone accepts again.
+- Reminders go out at 7:30 in the morning: filings 30, 7 and 1 days before and every week when late, registrations 180, 90, 30 and 7 days before, policies 30 days before the review. Each person gets one email with everything.
+- The app does not know the legal due dates. Your CA must confirm every date and form number.
+
+**State on 22 December 2026:** 8A to 8E are built and tested, migrations `0041` to `0046` are on `impactos-dev`. In a real browser, a throwaway NGO planned a meeting, sent the notice, took attendance, passed a resolution and signed the minutes. After that every change was refused, for the admin and for the server key. An overdue filing showed on the overview and left it when it was filed. The reminder job was run by hand and sent one email, and nothing the second time. The NGO was then deleted. Database tests `0001` to `0010` pass (649 checks), and so do 201 unit tests.
+
+Not tried: the reminder job on its own timer (it needs the Inngest keys on the live server), a general meeting with hundreds of members, and uploading a certificate or policy file in the new forms.
 
 ## Phase 9. Home and dashboards
 
@@ -250,7 +263,7 @@ Not tried: a payroll for many people at once, and photos on the ID card.
 |---|---|---|
 | 9A | Impact carousel with approved photos | `src/features/home/components/ImpactCarousel.tsx` |
 | 9B | Finance box and module boxes, only for modules the person has | `src/features/home/` |
-| 9C | Overview dashboard | `0046_home_dashboard.sql`, `src/features/dashboard/` |
+| 9C | Overview dashboard | `0047_home_dashboard.sql`, `src/features/dashboard/` |
 | 9D | Search across all modules | `src/features/search/` |
 
 **Done when:** every number on Home matches its module page.

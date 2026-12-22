@@ -220,18 +220,20 @@ Donors, employees, volunteers and programs will use the same set-up in their pha
 
 | Table | What it holds |
 |---|---|
+| `governance_settings` | People a meeting needs, income category of fees |
 | `board_members` | Role, term, signatory |
+| `board_member_ids` | PAN (encrypted) and the last 4 digits of Aadhaar, kept apart |
 | `association_members` | Number, type, yearly fee |
 | `membership_payments` | Fee paid for each year |
-| `meetings` | Type, date, venue, minutes, signed on |
-| `meeting_agenda_items` | Agenda in order |
+| `meetings` | Type, date, venue, agenda, minutes, signed on |
 | `meeting_attendees` | Who was present |
 | `resolutions` | Text, proposer, seconder, votes, follow-up |
 | `policies` | Title, category, version, review date |
 | `policy_acceptances` | Who accepted which version |
 | `registrations` | 12A, 80G, CSR-1, FCRA and others, with dates |
 | `compliance_filings` | Filing, period, due date, filed on |
-| `readiness_answers` | Answers to the NGO readiness list |
+| `compliance_reminders` | Which reminder was sent, so nobody gets it twice |
+| `readiness_items` | The NGO readiness list with its answers; an NGO can add its own |
 
 **Signed minutes are locked** by the database, not only by the page.
 
@@ -279,9 +281,9 @@ Files are written phase by phase, not all at once. Each has its own security tes
 | 5 | `0026_donors`, `0027_donations`, `0028_receipts`, `0029_donor_links` |
 | 6 | `0030_photos`, `0031_media_storage`, `0032_content_posts`, `0033_stories` |
 | 7 | `0034_employees`, `0035_inductions`, `0036_leave`, `0037_attendance`, `0038_payroll`, `0039_volunteers`, `0040_hr_people` |
-| 8 | `0041_board_members`, `0042_meetings`, `0043_policies`, `0044_compliance`, `0045_readiness` |
-| 9 | `0046_home_dashboard` |
-| 11 | `0047_platform` |
+| 8 | `0041_board_members`, `0042_meetings`, `0043_policies`, `0044_compliance`, `0045_readiness`, `0046_policy_text` |
+| 9 | `0047_home_dashboard` |
+| 11 | `0048_platform` |
 
 Some links are added when the second table arrives. For example, a program's funder is linked to a donor in `0026_donors`.
 

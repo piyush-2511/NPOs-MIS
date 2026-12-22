@@ -1,5 +1,6 @@
 import { analyseReport } from './analyse-report';
 import { billingReminders } from './billing-reminders';
+import { complianceReminders } from './compliance-reminders';
 import { dailyDigest } from './daily-digest';
 import { describePhotos } from './describe-photos';
 import { importCommit } from './import-commit';
@@ -19,4 +20,5 @@ export const functions = [
   analyseReport,
   describePhotos,
   purgePhotos,
+  complianceReminders,
 ];

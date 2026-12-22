@@ -58,7 +58,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
           <>
             {notes.items.length > 0 && <NotificationBell items={notes.items} unread={notes.unread} when={when} />}
             <FlashUpdatesButton updates={updates} canManage={hasPermission(permissions, 'admin.flash_updates')} />
-            <UserMenu name={name} detail={isUsername ? active.role.name : (user.email ?? '')} claims={modules.includes('finance')} work={!!staff} />
+            <UserMenu name={name} detail={isUsername ? active.role.name : (user.email ?? '')} claims={modules.includes('finance')} work={!!staff} policies={modules.includes('governance')} />
           </>
         }
       >

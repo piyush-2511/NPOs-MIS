@@ -84,3 +84,5 @@ export const keyIsMade = <T extends object>(row: T) => row as T & { key: string 
 
 /** The database gives the number of a new record (such as a file number), but the generated types ask for it. */
 export const numberIsMade = <T extends object>(row: T) => row as T & { file_no: string };
+/** The same for records whose number is in the column `number`. */
+export const serialIsMade = <T extends object>(row: T) => row as T & { number: string };

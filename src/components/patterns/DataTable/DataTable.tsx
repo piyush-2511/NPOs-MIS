@@ -227,7 +227,7 @@ export function DataTable<T>({
             subtitle={mobileSubtitle}
             rowLabel={rowLabel}
             onOpen={onRowClick}
-            fields={visible.filter((c) => !c.locked).map((c) => ({ key: c.key, label: c.label, cell: c.cell }))}
+            fields={visible.filter((c) => !c.locked || c.key === 'actions').map((c) => ({ key: c.key, label: c.label, cell: c.cell }))}
             selectable={selectable}
             selected={selected}
             onToggle={toggle}

@@ -158,6 +158,23 @@ export const MODULES: ModuleDef[] = [
     ],
   },
   {
+    id: 'governance',
+    labelKey: 'nav.governance.title',
+    planFeature: 'module.governance',
+    pages: [
+      { ...page('governance.overview', '/governance', 'mvp', true, undefined, 'governance.view'), exact: true },
+      page('governance.board', '/governance/board', 'mvp', true, undefined, 'governance.view'),
+      page('governance.meetings', '/governance/meetings', 'mvp', true, undefined, 'governance.view'),
+      page('governance.resolutions', '/governance/resolutions', 'mvp', true, undefined, 'governance.view'),
+      page('governance.policies', '/governance/policies', 'mvp', true, undefined, 'governance.view'),
+      page('governance.members', '/governance/members', 'mvp', true, undefined, 'governance.view'),
+      page('governance.registrations', '/governance/registrations', 'mvp', true, undefined, 'governance.view'),
+      page('governance.filings', '/governance/filings', 'mvp', true, undefined, 'governance.view'),
+      page('governance.readiness', '/governance/readiness', 'mvp', true, undefined, 'governance.view'),
+      page('governance.settings', '/governance/settings', 'mvp', true, undefined, 'governance.setup'),
+    ],
+  },
+  {
     id: 'admin',
     labelKey: 'nav.admin.title',
     planFeature: 'module.admin',

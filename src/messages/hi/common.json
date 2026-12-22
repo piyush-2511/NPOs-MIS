@@ -106,6 +106,19 @@
       "volunteerActivities": "स्वयंसेवक गतिविधियाँ",
       "volunteerAssessments": "स्वयंसेवक आकलन",
       "settings": "मानव संसाधन सेटिंग्स"
+    },
+    "governance": {
+      "title": "शासन",
+      "overview": "शासन सारांश",
+      "board": "बोर्ड सदस्य",
+      "meetings": "बैठकें",
+      "resolutions": "प्रस्ताव",
+      "policies": "नीतियाँ",
+      "members": "संस्था के सदस्य",
+      "registrations": "पंजीकरण",
+      "filings": "अनुपालन दाख़िले",
+      "readiness": "संस्था की तैयारी",
+      "settings": "शासन सेटिंग"
     }
   },
   "shell": {

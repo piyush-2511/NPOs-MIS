@@ -11,7 +11,7 @@ import { applyCookies, refreshSession } from '@/lib/supabase/session';
  *  - NGONAME.theimpactos.in → rewritten to /o/NGONAME (public pages and donation pages, phase 9); /login goes to the app host
  */
 const AUTH_PATHS = ['/login', '/signup', '/verify', '/setup-org', '/forgot-password', '/reset-password', '/change-password', '/mfa', '/invite'];
-const APP_PATHS = ['/home', '/no-access', '/account', '/program', '/media', '/marketing', '/fundraising', '/hr', '/organisation', '/governance', '/compliance', '/workplace', '/admin', '/assistant', '/finance', '/claims', '/me'];
+const APP_PATHS = ['/home', '/no-access', '/account', '/program', '/media', '/marketing', '/fundraising', '/hr', '/organisation', '/governance', '/compliance', '/workplace', '/admin', '/assistant', '/finance', '/claims', '/me', '/policies'];
 const SITE_ONLY = ['/pricing'];
 /** Not connected to the new database yet: photos (phase 6), background jobs, and the console (phase 11). */
 const CLOSED_APIS = ['/api/drive', '/api/media', '/api/inngest'];

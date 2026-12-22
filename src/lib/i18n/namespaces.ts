@@ -20,5 +20,6 @@ export const NAMESPACES = [
   'fund',
   'mkt',
   'hr',
+  'gov',
 ] as const;
 export type Namespace = (typeof NAMESPACES)[number];

@@ -28,7 +28,7 @@ select set_config('t.ho', (select id::text from public.branches where organizati
 select set_config('t.admin', app.my_member_id(pg_temp.org())::text, true);
 
 -- ---------- the starting set-up ----------
-select is((select count(*)::int from public.finance_categories where organization_id = pg_temp.org()), 14, 'a new NGO starts with 14 categories');
+select is((select count(*)::int from public.finance_categories where organization_id = pg_temp.org()), 15, 'a new NGO starts with 15 categories');
 select is((select count(*)::int from public.payment_sources where organization_id = pg_temp.org()), 3, 'and 3 payment sources');
 select is((select voucher_prefix from public.finance_settings), 'OF', 'the voucher prefix comes from the short name');
 select is((select count(*)::int from public.roles where organization_id = pg_temp.org() and key = 'accountant'), 1, 'and an Accountant role');
@@ -79,7 +79,7 @@ select throws_ok($$ insert into public.finance_categories (organization_id, kind
 select throws_ok($$ update public.finance_categories set kind = 'income' where label = 'Seeds' $$, '42501', null, 'an expense category cannot become income');
 select lives_ok($$ update public.finance_settings set claim_supervisor_id = current_setting('t.super')::uuid, opening_balance = 1000 where organization_id = pg_temp.org() $$, 'and changes the settings');
 select pg_temp.who('a2');
-select is((select count(*)::int from public.finance_categories), 15, 'a field worker sees the categories for a claim');
+select is((select count(*)::int from public.finance_categories), 16, 'a field worker sees the categories for a claim');
 select is((select count(*)::int from public.payment_sources), 0, 'but no payment sources');
 select is((select count(*)::int from public.finance_settings), 0, 'and no settings');
 select throws_ok($$ insert into public.finance_categories (organization_id, kind, label, tally_ledger, tally_group) values (pg_temp.org(), 'expense', 'Nope', 'x', 'y') $$, '42501', null, 'and cannot add a category');

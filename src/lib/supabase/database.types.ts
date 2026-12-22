@@ -263,6 +263,79 @@ export type Database = {
           },
         ]
       }
+      association_members: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string | null
+          email: string | null
+          fee: number
+          governing_body: boolean
+          id: string
+          joined_on: string
+          name: string
+          number: string
+          organization_id: string
+          phone: string | null
+          remarks: string | null
+          type_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          fee?: number
+          governing_body?: boolean
+          id?: string
+          joined_on: string
+          name: string
+          number: string
+          organization_id: string
+          phone?: string | null
+          remarks?: string | null
+          type_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          fee?: number
+          governing_body?: boolean
+          id?: string
+          joined_on?: string
+          name?: string
+          number?: string
+          organization_id?: string
+          phone?: string | null
+          remarks?: string | null
+          type_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "association_members_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "association_members_organization_id_type_id_fkey"
+            columns: ["organization_id", "type_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
       attendance: {
         Row: {
           created_at: string
@@ -1046,6 +1119,132 @@ export type Database = {
           },
         ]
       }
+      board_member_ids: {
+        Row: {
+          aadhaar_last4: string | null
+          board_member_id: string
+          created_at: string
+          created_by: string | null
+          organization_id: string
+          pan_encrypted: string | null
+          pan_last4: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          aadhaar_last4?: string | null
+          board_member_id: string
+          created_at?: string
+          created_by?: string | null
+          organization_id: string
+          pan_encrypted?: string | null
+          pan_last4?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          aadhaar_last4?: string | null
+          board_member_id?: string
+          created_at?: string
+          created_by?: string | null
+          organization_id?: string
+          pan_encrypted?: string | null
+          pan_last4?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "board_member_ids_organization_id_board_member_id_fkey"
+            columns: ["organization_id", "board_member_id"]
+            isOneToOne: false
+            referencedRelation: "board_members"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "board_member_ids_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      board_members: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          email: string | null
+          ends_on: string | null
+          id: string
+          is_signatory: boolean
+          name: string
+          organization_id: string
+          phone: string | null
+          photo_file_id: string | null
+          role_id: string
+          starts_on: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          ends_on?: string | null
+          id?: string
+          is_signatory?: boolean
+          name: string
+          organization_id: string
+          phone?: string | null
+          photo_file_id?: string | null
+          role_id: string
+          starts_on: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          ends_on?: string | null
+          id?: string
+          is_signatory?: boolean
+          name?: string
+          organization_id?: string
+          phone?: string | null
+          photo_file_id?: string | null
+          role_id?: string
+          starts_on?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "board_members_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "board_members_organization_id_photo_file_id_fkey"
+            columns: ["organization_id", "photo_file_id"]
+            isOneToOne: false
+            referencedRelation: "files"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "board_members_organization_id_role_id_fkey"
+            columns: ["organization_id", "role_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
       branches: {
         Row: {
           active: boolean
@@ -1311,6 +1510,126 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "lookup_values"
             referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      compliance_filings: {
+        Row: {
+          acknowledgement: string | null
+          created_at: string
+          created_by: string | null
+          due_on: string
+          file_id: string | null
+          filed_on: string | null
+          id: string
+          organization_id: string
+          owner_id: string
+          period: string
+          remarks: string | null
+          status: string
+          type_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          acknowledgement?: string | null
+          created_at?: string
+          created_by?: string | null
+          due_on: string
+          file_id?: string | null
+          filed_on?: string | null
+          id?: string
+          organization_id: string
+          owner_id: string
+          period: string
+          remarks?: string | null
+          status?: string
+          type_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          acknowledgement?: string | null
+          created_at?: string
+          created_by?: string | null
+          due_on?: string
+          file_id?: string | null
+          filed_on?: string | null
+          id?: string
+          organization_id?: string
+          owner_id?: string
+          period?: string
+          remarks?: string | null
+          status?: string
+          type_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "compliance_filings_organization_id_file_id_fkey"
+            columns: ["organization_id", "file_id"]
+            isOneToOne: false
+            referencedRelation: "files"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "compliance_filings_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "compliance_filings_organization_id_owner_id_fkey"
+            columns: ["organization_id", "owner_id"]
+            isOneToOne: false
+            referencedRelation: "organization_members"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "compliance_filings_organization_id_type_id_fkey"
+            columns: ["organization_id", "type_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      compliance_reminders: {
+        Row: {
+          due_on: string
+          kind: string
+          organization_id: string
+          record_id: string
+          sent_at: string
+          stage: string
+        }
+        ComputedFields: never
+        Insert: {
+          due_on: string
+          kind: string
+          organization_id: string
+          record_id: string
+          sent_at?: string
+          stage: string
+        }
+        Update: {
+          due_on?: string
+          kind?: string
+          organization_id?: string
+          record_id?: string
+          sent_at?: string
+          stage?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "compliance_reminders_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -4030,6 +4349,58 @@ export type Database = {
           },
         ]
       }
+      governance_settings: {
+        Row: {
+          board_quorum_percent: number
+          created_at: string
+          created_by: string | null
+          fee_category_id: string | null
+          general_quorum_percent: number
+          min_present: number
+          organization_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          board_quorum_percent?: number
+          created_at?: string
+          created_by?: string | null
+          fee_category_id?: string | null
+          general_quorum_percent?: number
+          min_present?: number
+          organization_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          board_quorum_percent?: number
+          created_at?: string
+          created_by?: string | null
+          fee_category_id?: string | null
+          general_quorum_percent?: number
+          min_present?: number
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "governance_settings_organization_id_fee_category_id_fkey"
+            columns: ["organization_id", "fee_category_id"]
+            isOneToOne: false
+            referencedRelation: "finance_categories"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "governance_settings_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       holidays: {
         Row: {
           branch_id: string | null
@@ -4953,6 +5324,168 @@ export type Database = {
           },
         ]
       }
+      meeting_attendees: {
+        Row: {
+          association_member_id: string | null
+          board_member_id: string | null
+          id: string
+          meeting_id: string
+          organization_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          association_member_id?: string | null
+          board_member_id?: string | null
+          id?: string
+          meeting_id: string
+          organization_id: string
+        }
+        Update: {
+          association_member_id?: string | null
+          board_member_id?: string | null
+          id?: string
+          meeting_id?: string
+          organization_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meeting_attendees_organization_id_association_member_id_fkey"
+            columns: ["organization_id", "association_member_id"]
+            isOneToOne: false
+            referencedRelation: "association_members"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "meeting_attendees_organization_id_board_member_id_fkey"
+            columns: ["organization_id", "board_member_id"]
+            isOneToOne: false
+            referencedRelation: "board_members"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "meeting_attendees_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meeting_attendees_organization_id_meeting_id_fkey"
+            columns: ["organization_id", "meeting_id"]
+            isOneToOne: false
+            referencedRelation: "meetings"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      meetings: {
+        Row: {
+          agenda: string[]
+          chair_id: string | null
+          created_at: string
+          created_by: string | null
+          held_as: string
+          id: string
+          meets_on: string
+          minutes: string | null
+          note: string | null
+          notice_count: number | null
+          notice_sent_at: string | null
+          organization_id: string
+          secretary_id: string | null
+          signed_at: string | null
+          signed_by: string | null
+          signed_facts: Json | null
+          starts_at: string
+          status: string
+          title: string
+          type_id: string
+          updated_at: string
+          updated_by: string | null
+          venue: string
+        }
+        ComputedFields: never
+        Insert: {
+          agenda: string[]
+          chair_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          held_as?: string
+          id?: string
+          meets_on: string
+          minutes?: string | null
+          note?: string | null
+          notice_count?: number | null
+          notice_sent_at?: string | null
+          organization_id: string
+          secretary_id?: string | null
+          signed_at?: string | null
+          signed_by?: string | null
+          signed_facts?: Json | null
+          starts_at: string
+          status?: string
+          title: string
+          type_id: string
+          updated_at?: string
+          updated_by?: string | null
+          venue: string
+        }
+        Update: {
+          agenda?: string[]
+          chair_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          held_as?: string
+          id?: string
+          meets_on?: string
+          minutes?: string | null
+          note?: string | null
+          notice_count?: number | null
+          notice_sent_at?: string | null
+          organization_id?: string
+          secretary_id?: string | null
+          signed_at?: string | null
+          signed_by?: string | null
+          signed_facts?: Json | null
+          starts_at?: string
+          status?: string
+          title?: string
+          type_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          venue?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meetings_organization_id_chair_id_fkey"
+            columns: ["organization_id", "chair_id"]
+            isOneToOne: false
+            referencedRelation: "board_members"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "meetings_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meetings_organization_id_secretary_id_fkey"
+            columns: ["organization_id", "secretary_id"]
+            isOneToOne: false
+            referencedRelation: "board_members"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "meetings_organization_id_type_id_fkey"
+            columns: ["organization_id", "type_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
       member_branches: {
         Row: {
           branch_id: string
@@ -5018,6 +5551,74 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "organization_modules"
             referencedColumns: ["organization_id", "module"]
+          },
+        ]
+      }
+      membership_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string | null
+          id: string
+          member_id: string
+          organization_id: string
+          paid_on: string
+          reference: string | null
+          source_id: string | null
+          updated_at: string
+          updated_by: string | null
+          year_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          member_id: string
+          organization_id: string
+          paid_on: string
+          reference?: string | null
+          source_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          year_start: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          member_id?: string
+          organization_id?: string
+          paid_on?: string
+          reference?: string | null
+          source_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          year_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "membership_payments_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "membership_payments_organization_id_member_id_fkey"
+            columns: ["organization_id", "member_id"]
+            isOneToOne: false
+            referencedRelation: "association_members"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "membership_payments_organization_id_source_id_fkey"
+            columns: ["organization_id", "source_id"]
+            isOneToOne: false
+            referencedRelation: "payment_sources"
+            referencedColumns: ["organization_id", "id"]
           },
         ]
       }
@@ -6047,6 +6648,168 @@ export type Database = {
           },
         ]
       }
+      policies: {
+        Row: {
+          active: boolean
+          applies_to: string
+          approved_by: string | null
+          approved_on: string | null
+          category_id: string
+          collect_declarations: boolean
+          created_at: string
+          created_by: string | null
+          file_id: string | null
+          id: string
+          organization_id: string
+          review_on: string
+          summary: string | null
+          title: string
+          updated_at: string
+          updated_by: string | null
+          version: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          applies_to?: string
+          approved_by?: string | null
+          approved_on?: string | null
+          category_id: string
+          collect_declarations?: boolean
+          created_at?: string
+          created_by?: string | null
+          file_id?: string | null
+          id?: string
+          organization_id: string
+          review_on: string
+          summary?: string | null
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+          version: string
+        }
+        Update: {
+          active?: boolean
+          applies_to?: string
+          approved_by?: string | null
+          approved_on?: string | null
+          category_id?: string
+          collect_declarations?: boolean
+          created_at?: string
+          created_by?: string | null
+          file_id?: string | null
+          id?: string
+          organization_id?: string
+          review_on?: string
+          summary?: string | null
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+          version?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "policies_organization_id_approved_by_fkey"
+            columns: ["organization_id", "approved_by"]
+            isOneToOne: false
+            referencedRelation: "board_members"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "policies_organization_id_category_id_fkey"
+            columns: ["organization_id", "category_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "policies_organization_id_file_id_fkey"
+            columns: ["organization_id", "file_id"]
+            isOneToOne: false
+            referencedRelation: "files"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "policies_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      policy_acceptances: {
+        Row: {
+          accepted_on: string
+          board_member_id: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          member_id: string | null
+          organization_id: string
+          policy_id: string
+          updated_at: string
+          updated_by: string | null
+          version: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_on?: string
+          board_member_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          member_id?: string | null
+          organization_id: string
+          policy_id: string
+          updated_at?: string
+          updated_by?: string | null
+          version: string
+        }
+        Update: {
+          accepted_on?: string
+          board_member_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          member_id?: string | null
+          organization_id?: string
+          policy_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          version?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "policy_acceptances_organization_id_board_member_id_fkey"
+            columns: ["organization_id", "board_member_id"]
+            isOneToOne: false
+            referencedRelation: "board_members"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "policy_acceptances_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "policy_acceptances_organization_id_member_id_fkey"
+            columns: ["organization_id", "member_id"]
+            isOneToOne: false
+            referencedRelation: "organization_members"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "policy_acceptances_organization_id_policy_id_fkey"
+            columns: ["organization_id", "policy_id"]
+            isOneToOne: false
+            referencedRelation: "policies"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -6246,6 +7009,69 @@ export type Database = {
           },
         ]
       }
+      readiness_items: {
+        Row: {
+          active: boolean
+          answer: string | null
+          auto_key: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          label: string
+          label_hi: string | null
+          must_have: boolean
+          note: string | null
+          organization_id: string
+          section: string
+          sort: number
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          answer?: string | null
+          auto_key?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          label: string
+          label_hi?: string | null
+          must_have?: boolean
+          note?: string | null
+          organization_id: string
+          section: string
+          sort?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          active?: boolean
+          answer?: string | null
+          auto_key?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          label?: string
+          label_hi?: string | null
+          must_have?: boolean
+          note?: string | null
+          organization_id?: string
+          section?: string
+          sort?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "readiness_items_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       record_types: {
         Row: {
           active: boolean
@@ -6407,6 +7233,177 @@ export type Database = {
             columns: ["organization_id", "stage_id"]
             isOneToOne: false
             referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      registrations: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          file_id: string | null
+          id: string
+          number: string
+          organization_id: string
+          remarks: string | null
+          type_id: string
+          updated_at: string
+          updated_by: string | null
+          valid_from: string
+          valid_to: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          file_id?: string | null
+          id?: string
+          number: string
+          organization_id: string
+          remarks?: string | null
+          type_id: string
+          updated_at?: string
+          updated_by?: string | null
+          valid_from: string
+          valid_to?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          file_id?: string | null
+          id?: string
+          number?: string
+          organization_id?: string
+          remarks?: string | null
+          type_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          valid_from?: string
+          valid_to?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "registrations_organization_id_file_id_fkey"
+            columns: ["organization_id", "file_id"]
+            isOneToOne: false
+            referencedRelation: "files"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "registrations_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "registrations_organization_id_type_id_fkey"
+            columns: ["organization_id", "type_id"]
+            isOneToOne: false
+            referencedRelation: "lookup_values"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      resolutions: {
+        Row: {
+          abstained: number
+          created_at: string
+          created_by: string | null
+          decided_on: string
+          follow_up_by: string | null
+          follow_up_done_on: string | null
+          follow_up_due: string | null
+          id: string
+          meeting_id: string | null
+          number: string
+          organization_id: string
+          passed: boolean
+          proposed_by: string | null
+          resolution_text: string
+          seconded_by: string | null
+          updated_at: string
+          updated_by: string | null
+          votes_against: number
+          votes_for: number
+        }
+        ComputedFields: never
+        Insert: {
+          abstained?: number
+          created_at?: string
+          created_by?: string | null
+          decided_on: string
+          follow_up_by?: string | null
+          follow_up_done_on?: string | null
+          follow_up_due?: string | null
+          id?: string
+          meeting_id?: string | null
+          number: string
+          organization_id: string
+          passed?: never
+          proposed_by?: string | null
+          resolution_text: string
+          seconded_by?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          votes_against?: number
+          votes_for?: number
+        }
+        Update: {
+          abstained?: number
+          created_at?: string
+          created_by?: string | null
+          decided_on?: string
+          follow_up_by?: string | null
+          follow_up_done_on?: string | null
+          follow_up_due?: string | null
+          id?: string
+          meeting_id?: string | null
+          number?: string
+          organization_id?: string
+          passed?: never
+          proposed_by?: string | null
+          resolution_text?: string
+          seconded_by?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          votes_against?: number
+          votes_for?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resolutions_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "resolutions_organization_id_follow_up_by_fkey"
+            columns: ["organization_id", "follow_up_by"]
+            isOneToOne: false
+            referencedRelation: "organization_members"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "resolutions_organization_id_meeting_id_fkey"
+            columns: ["organization_id", "meeting_id"]
+            isOneToOne: false
+            referencedRelation: "meetings"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "resolutions_organization_id_proposed_by_fkey"
+            columns: ["organization_id", "proposed_by"]
+            isOneToOne: false
+            referencedRelation: "board_members"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "resolutions_organization_id_seconded_by_fkey"
+            columns: ["organization_id", "seconded_by"]
+            isOneToOne: false
+            referencedRelation: "board_members"
             referencedColumns: ["organization_id", "id"]
           },
         ]
@@ -7847,6 +8844,10 @@ export type Database = {
     }
     Functions: {
       accept_invitation: { Args: { p_token: string }; Returns: string }
+      accept_policy: {
+        Args: { p_policy: string; p_version: string }
+        Returns: undefined
+      }
       adjust_payroll: {
         Args: {
           p_addition: number
@@ -7911,6 +8912,20 @@ export type Database = {
           bill_above: number
           i_supervise: boolean
           supervisor: string
+        }[]
+      }
+      compliance_due: {
+        Args: { p_org?: string }
+        Returns: {
+          days: number
+          due_on: string
+          kind: string
+          name: string
+          organization_id: string
+          owner_user: string
+          period: string
+          record_id: string
+          stage: string
         }[]
       }
       create_organization: {
@@ -7988,6 +9003,21 @@ export type Database = {
           unusual: boolean
         }[]
       }
+      fee_accounts: {
+        Args: { p_org: string }
+        Returns: {
+          id: string
+          name: string
+        }[]
+      }
+      fee_categories: {
+        Args: { p_org: string }
+        Returns: {
+          active: boolean
+          id: string
+          name: string
+        }[]
+      }
       finance_months: {
         Args: {
           p_from: string
@@ -8032,6 +9062,13 @@ export type Database = {
         }[]
       }
       finish_induction: { Args: { p_employee: string }; Returns: string }
+      governance_numbers: {
+        Args: { p_org: string }
+        Returns: {
+          key: string
+          n: number
+        }[]
+      }
       hr_people: {
         Args: { p_org: string }
         Returns: {
@@ -8069,6 +9106,47 @@ export type Database = {
           n: number
         }[]
       }
+      meeting_people: {
+        Args: { p_meeting: string }
+        Returns: {
+          association_member_id: string
+          board_member_id: string
+          email: string
+          name: string
+          number: string
+          present: boolean
+          role_id: string
+        }[]
+      }
+      meeting_quorum: {
+        Args: { p_meeting: string }
+        Returns: {
+          expected: number
+          needed: number
+          present: number
+        }[]
+      }
+      members_with_fees: {
+        Args: { p_org: string }
+        Returns: {
+          active: boolean
+          email: string
+          fee: number
+          fee_status: string
+          governing_body: boolean
+          id: string
+          joined_on: string
+          name: string
+          number: string
+          paid_amount: number
+          paid_on: string
+          payment_id: string
+          phone: string
+          remarks: string
+          type_id: string
+          year_start: string
+        }[]
+      }
       missing_papers: {
         Args: { p_org: string }
         Returns: {
@@ -8095,6 +9173,23 @@ export type Database = {
           name: string
           starts_on: string
         }[]
+      }
+      my_policies: {
+        Args: { p_org: string }
+        Returns: {
+          accepted_on: string
+          approved_on: string
+          collect_declarations: boolean
+          file_id: string
+          id: string
+          summary: string
+          title: string
+          version: string
+        }[]
+      }
+      notice_sent: {
+        Args: { p_count: number; p_meeting: string }
+        Returns: undefined
       }
       pay_claim_bills: {
         Args: {
@@ -8164,6 +9259,24 @@ export type Database = {
         Args: { p_photo: string; p_title: string }
         Returns: undefined
       }
+      policy_counts: {
+        Args: { p_org: string }
+        Returns: {
+          accepted: number
+          expected: number
+          policy_id: string
+        }[]
+      }
+      policy_people: {
+        Args: { p_org: string; p_policy?: string }
+        Returns: {
+          accepted_on: string
+          board_member_id: string
+          member_id: string
+          name: string
+          policy_id: string
+        }[]
+      }
       prepare_payroll: {
         Args: { p_month: string; p_org: string }
         Returns: string
@@ -8210,9 +9323,35 @@ export type Database = {
         }[]
       }
       read_flash_updates: { Args: { p_org: string }; Returns: undefined }
+      readiness: {
+        Args: { p_org: string }
+        Returns: {
+          active: boolean
+          answer: string
+          auto: boolean
+          id: string
+          label: string
+          label_hi: string
+          must_have: boolean
+          note: string
+          result: string
+          section: string
+        }[]
+      }
       receipt_sent: {
         Args: { p_receipt: string; p_to: string }
         Returns: undefined
+      }
+      record_membership_fee: {
+        Args: {
+          p_amount: number
+          p_member: string
+          p_paid_on: string
+          p_reference: string
+          p_source: string
+          p_year_start: string
+        }
+        Returns: string
       }
       reopen_payroll: {
         Args: { p_reason: string; p_run: string }
@@ -8297,6 +9436,10 @@ export type Database = {
           n: number
         }[]
       }
+      set_attendance: {
+        Args: { p_board: string[]; p_meeting: string; p_members: string[] }
+        Returns: undefined
+      }
       set_beneficiary_status: {
         Args: {
           p_beneficiary: string
@@ -8304,6 +9447,10 @@ export type Database = {
           p_reason?: string
           p_status: string
         }
+        Returns: undefined
+      }
+      set_declarations: {
+        Args: { p_board: string[]; p_on: string; p_policy: string }
         Returns: undefined
       }
       set_donation_status: {
@@ -8332,6 +9479,7 @@ export type Database = {
         Args: { p_photos: string[]; p_story: string; p_themes: string[] }
         Returns: undefined
       }
+      sign_minutes: { Args: { p_meeting: string }; Returns: undefined }
       sort_setup: {
         Args: { p_ids: string[]; p_table: string }
         Returns: undefined
@@ -8391,6 +9539,7 @@ export type Database = {
         Args: { p_bill: string; p_reason: string }
         Returns: undefined
       }
+      undo_membership_fee: { Args: { p_payment: string }; Returns: undefined }
       undo_payroll_payment: {
         Args: { p_reason: string; p_run: string }
         Returns: undefined

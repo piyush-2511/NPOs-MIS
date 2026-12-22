@@ -106,6 +106,19 @@
       "volunteerActivities": "Volunteer Activities",
       "volunteerAssessments": "Volunteer Assessments",
       "settings": "HR Settings"
+    },
+    "governance": {
+      "title": "Governance",
+      "overview": "Governance Overview",
+      "board": "Board Members",
+      "meetings": "Meetings",
+      "resolutions": "Resolutions",
+      "policies": "Policies",
+      "members": "Association Members",
+      "registrations": "Registrations",
+      "filings": "Compliance Filings",
+      "readiness": "NGO Readiness",
+      "settings": "Governance Settings"
     }
   },
   "shell": {

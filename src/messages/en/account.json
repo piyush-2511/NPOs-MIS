@@ -47,7 +47,8 @@
     "account": "My account",
     "signOut": "Sign out",
     "claims": "My expense claims",
-    "work": "My work"
+    "work": "My work",
+    "policies": "Policies"
   },
   "home": {
     "title": "Home",
