@@ -82,7 +82,42 @@
     "claimPartPaid": "A bill of this claim is already paid, so it cannot be sent back.",
     "payNothing": "Tick at least one bill.",
     "ledgerTwoGroups": "One Tally ledger is under two different groups. Correct it under Categories or Payment Sources.",
-    "headTaken": "This category already has a budget."
+    "headTaken": "This category already has a budget.",
+    "placeParent": "A place must sit under a bigger place (state › district › block › panchayat › village).",
+    "statusChoice": "Choose a status from the list.",
+    "statusDate": "The date of the change cannot be before the last change or in the future.",
+    "batchClosed": "This batch is closed.",
+    "branchInactive": "This location is switched off.",
+    "departmentInactive": "This department is switched off.",
+    "listChoice": "Choose a value from the list.",
+    "serviceInactive": "This service is switched off.",
+    "providerInactive": "This provider is switched off.",
+    "beneficiaryTrashed": "This beneficiary is in the trash.",
+    "scheduleDone": "This service was already given or cancelled.",
+    "reasonNeeded": "Please give a reason.",
+    "templateUsed": "This tool has been used. Make a new version to change its questions.",
+    "answerNeeded": "Answer this question.",
+    "answerInvalid": "This answer is not valid.",
+    "ratingInvalid": "Give a rating from 1 to 5.",
+    "templateWrongKind": "This tool is not for this kind of record.",
+    "templateInactive": "This tool is switched off.",
+    "fileMissing": "Attach the file.",
+    "recruiterInactive": "This recruiter is switched off.",
+    "choiceInvalid": "Choose a value from the list.",
+    "last4Invalid": "Enter exactly 4 digits.",
+    "numberRange": "This number is outside the allowed range.",
+    "alreadyInProgram": "Already in this program.",
+    "consentGiven": "This consent is already recorded.",
+    "accountInvalid": "Enter 6 to 20 digits.",
+    "ifscInvalid": "Enter an IFSC such as SBIN0001234.",
+    "timeInvalid": "Enter a time such as 10:30.",
+    "providerTaken": "This user is already a provider.",
+    "coordinatorTwice": "Choose each co-ordinator once.",
+    "alreadyInBatch": "Already a member of this batch.",
+    "alreadyInCamp": "Already added to this camp.",
+    "goalNeeded": "Add at least one goal.",
+    "skillTwice": "This skill is already added.",
+    "alreadyCandidate": "Already put forward for this job."
   },
   "slip": {
     "title": "ImpactOS sign-in slip",
@@ -517,5 +552,7 @@
     "series": {
       "beneficiary": "Beneficiary file"
     }
-  }
+  },
+  "save": "Save",
+  "savedShort": "Saved"
 }

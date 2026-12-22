@@ -29,7 +29,10 @@ describe('finance menu', () => {
     expect(isClosedPage('/finance/tally')).toBe(false);
     expect(isClosedPage('/claims/new')).toBe(false);
     expect(isClosedPage('/program/programs/1/edit')).toBe(false);
-    expect(isClosedPage('/program/beneficiaries')).toBe(true);
+    expect(isClosedPage('/program/beneficiaries/1/profile')).toBe(false);
+    expect(isClosedPage('/program/placement/opportunities/new')).toBe(false);
+    expect(isClosedPage('/program/follow-ups')).toBe(true);
+    expect(isClosedPage('/program/milestones')).toBe(true);
   });
 });
 

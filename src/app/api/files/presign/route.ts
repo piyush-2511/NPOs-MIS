@@ -10,7 +10,7 @@ const schema = z.object({
   mime: z.string().max(120),
   size: z.number().int().positive(),
   // Other kinds of files are opened with the pages that need them.
-  purpose: z.enum(['bill']),
+  purpose: z.enum(['bill', 'document', 'photo']),
 });
 /** Enough for a person who enters a month of bills, and far too few to fill the storage. */
 const PER_HOUR = 200;

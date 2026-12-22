@@ -1,59 +1,41 @@
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
-import { requirePermission } from '@/lib/authz/can';
+import Link from 'next/link';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { PageHead } from '@/components/patterns/PageHead';
+import { SearchForm } from '@/components/patterns/SearchForm';
+import { Button } from '@/components/ui/button';
+import { SessionList } from '@/features/service-work/components/SessionList';
+import { listSessions, serviceChoices } from '@/features/service-work/queries';
+import { WORK_FILTERS, workSearch } from '@/features/service-work/search';
 import { requireUser } from '@/lib/auth/user';
+import { can, requirePermission } from '@/lib/authz/can';
 import { todayIST } from '@/lib/dates';
 import { parseListQuery } from '@/lib/views/filters';
-import { supabaseServer } from '@/lib/legacy/supabase';
-import { listBranchOptions } from '@/features/branches/queries';
-import { listBatches } from '@/features/batches/queries';
-import { listSessions, scheduleCounts, serviceOptions, sessionRoster } from '@/features/services/queries';
-import { ServicesTabs } from '@/features/services/components/ServicesTabs';
-import { SessionsTable } from '@/features/services/components/SessionsTable';
-import { SessionAttendance } from '@/features/services/components/SessionAttendance';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: (await getTranslations('program'))('services.tabs.sessions') };
+  return { title: (await getTranslations('work.svc'))('sessionsTitle') };
 }
 
-export default async function SessionsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+export default async function SessionsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireUser('/program/services/sessions');
-  const active = await requirePermission('program.view');
-  const orgId = active.organization.id;
-  const sp = await searchParams;
-  const q = parseListQuery(sp, { filters: ['program', 'status', 'date'], sorts: [] });
-  const [{ rows, total }, counts, options, branches, batches, t] = await Promise.all([
-    listSessions(orgId, q),
-    scheduleCounts(orgId),
-    serviceOptions(orgId),
-    listBranchOptions(orgId),
-    listBatches(orgId),
-    getTranslations('program'),
-  ]);
-  const today = todayIST();
-  let attendance: React.ReactNode = null;
-  if (sp.session && /^[0-9a-f-]{36}$/i.test(sp.session)) {
-    const { data: s } = await (await supabaseServer())
-      .from('service_sessions')
-      .select('id, title, program_id, session_date, status')
-      .eq('id', sp.session)
-      .eq('organization_id', orgId)
-      .maybeSingle();
-    if (s)
-      attendance = (
-        <SessionAttendance sessionId={s.id} title={s.title} roster={await sessionRoster(s.id, s.program_id)} locked={s.session_date > today || s.status === 'cancelled'} />
-      );
-  }
+  const me = await requirePermission('program.service.view');
+  const q = parseListQuery(await searchParams, { filters: WORK_FILTERS, sorts: ['session_on'] });
+  const choices = await serviceChoices(me, await getLocale());
+  // "My sessions": the ones where this person is the provider.
+  const myProvider = choices.providers.find((p) => p.member_id === me.memberId)?.id ?? null;
+  const mine = q.filters.mine?.[0] === '1';
+  const [list, canAdd, t, tc] = await Promise.all([listSessions(me, q, myProvider), can('program.service.add'), getTranslations('work.svc'), getTranslations('admin')]);
   return (
     <>
-      <div>
-        <p className="text-[13px] text-muted-foreground">{t('crumb')}</p>
-        <h1 className="text-2xl font-bold">{t('services.tabs.sessions')}</h1>
-        <p className="text-muted-foreground">{t('sessions.pageIntro')}</p>
-      </div>
-      <ServicesTabs counts={counts} />
-      {attendance}
-      <SessionsTable rows={rows} total={total} page={q.page} size={q.size} options={options} branches={branches} batches={batches.filter((b) => b.status !== 'completed' && b.status !== 'cancelled').map((b) => ({ id: b.id, name: b.name, programId: b.programId }))} defaultBatch={sp.batch && /^[0-9a-f-]{36}$/i.test(sp.batch) ? sp.batch : undefined} today={today} />
+      <PageHead home={tc('home')} trail={[{ label: t('crumb') }, { label: t('title') }]} title={mine ? t('mySessions') : t('sessionsTitle')}>
+        <Button asChild variant="quiet"><Link href={mine ? '/program/services/sessions' : '/program/services/sessions?f_mine=1'} className="no-underline">{mine ? t('allSessions') : t('mySessions')}</Link></Button>
+      </PageHead>
+      <SearchForm fields={workSearch(t, choices, [
+        { param: 'f_provider_id', label: t('sessionProvider'), type: 'select', options: choices.providers.map((x) => ({ value: x.id, label: x.name })) },
+        { param: 'f_type_id', label: t('sessionType'), type: 'select', options: choices.lists.session_type.map((x) => ({ value: x.id, label: x.label })), advanced: true },
+        { param: 'f_status_id', label: t('status'), type: 'select', options: choices.lists.session_status.map((x) => ({ value: x.id, label: x.label })), advanced: true },
+      ]).filter((f) => f.param !== 'f_department_id' && f.param !== 'f_program_id' && f.param !== 'f_branch_id')} />
+      <SessionList {...list} page={q.page} pageSize={q.size} sort={q.sort} choices={choices} canAdd={canAdd} today={todayIST()} myProvider={myProvider} />
     </>
   );
 }

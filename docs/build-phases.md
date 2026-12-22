@@ -139,10 +139,10 @@ The old pages can't be used as they are, because their tables don't match. Usefu
 
 | Part | Work | Main files |
 |---|---|---|
-| 4A | Programs list and program page, with money used | `src/features/programs/` |
-| 4B | Beneficiaries: individual, school and village, with the full file | `0017_places.sql`, `0018_beneficiary_programs.sql`, `src/features/beneficiaries/` |
-| 4C | Services, sessions, providers, and the batch tables they need | `0019_batches.sql`, `0020_services.sql`, `src/features/services/` |
-| 4D | Batches and their services, sessions and assessments | `0021_assessments.sql`, `src/features/batches/`, `assessments/` |
+| 4A | Programs list and program page, with money used | `src/features/program-list/` |
+| 4B | Beneficiaries: individual, school and village, with the full file | `0017_places.sql`, `0018_beneficiary_programs.sql`, `src/features/beneficiary-file/`, `place-list/` |
+| 4C | Services, sessions, providers, and the batch tables they need | `0019_batches.sql`, `0020_services.sql`, `src/features/service-work/` |
+| 4D | Batches and their services, sessions and assessments | `0021_assessments.sql`, `src/features/batch-work/`, `assessment-forms/` |
 | 4E | Camps and external programs | `0022_camps_external.sql`, `src/features/camps/`, `external-programs/` |
 | 4F | Goal sheets | `0023_goals.sql`, `src/features/goal-sheets/` |
 | 4G | Placement: recruiters and opportunities | `0024_placement.sql`, `src/features/placement/` |
@@ -151,6 +151,10 @@ The old pages can't be used as they are, because their tables don't match. Usefu
 Indicators, milestones, case notes and follow-ups were in the old app but aren't in the mock. They're left out, and can be added later.
 
 **Done when:** a beneficiary can be registered, given a service and found in a report.
+
+**State on 22 December 2026:** 4A to 4H are built and tested, not committed. In a real browser, a throwaway NGO registered a beneficiary, gave a service and found it on the dashboard and in the Excel report. The NGO was then deleted. Database tests `0001` to `0006` pass (306 checks) on a fresh database with every migration, and so do 166 unit tests, the Hindi text check, lint and the build.
+
+Still to do: the old folders `src/features/{beneficiaries,services,batches,assessments,places}` are no longer used by Program pages and can be removed once nothing else imports them.
 
 ## Phase 5. Fundraising
 

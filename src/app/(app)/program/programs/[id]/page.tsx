@@ -13,6 +13,7 @@ import { requireUser } from '@/lib/auth/user';
 import { can, requirePermission } from '@/lib/authz/can';
 import type { Locale } from '@/lib/i18n/config';
 import { formatDate, formatNumber } from '@/lib/i18n/format';
+import { supabaseServer } from '@/lib/supabase/server';
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations('finance.programs'))('program') };
@@ -23,9 +24,12 @@ export default async function ProgramPage({ params }: { params: Promise<{ id: st
   await requireUser(`/program/programs/${id}`);
   const me = await requirePermission('program.program.view');
   const locale = (await getLocale()) as Locale;
-  const [program, choices, canEdit, seesMoney, t, tc] = await Promise.all([
-    getProgram(me, id), programChoices(me, locale), can('program.program.edit'), can('finance.view'), getTranslations('finance.programs'), getTranslations('admin'),
+  const supabase = await supabaseServer();
+  const [program, choices, canEdit, seesMoney, numbers, t, tw, tc] = await Promise.all([
+    getProgram(me, id), programChoices(me, locale), can('program.program.edit'), can('finance.view'), supabase.rpc('program_numbers', { p_program: id }),
+    getTranslations('finance.programs'), getTranslations('work.programWork'), getTranslations('admin'),
   ]);
+  if (numbers.error) throw numbers.error;
   if (!program) notFound();
   const money = seesMoney ? (await programMoney(me.organization.id)).get(id) : undefined;
   const label = (list: { id: string; label?: string; name?: string }[], x: string) => { const v = list.find((i) => i.id === x); return v?.label ?? v?.name; };
@@ -44,6 +48,27 @@ export default async function ProgramPage({ params }: { params: Promise<{ id: st
             [t('target'), program.target_beneficiaries === null ? null : formatNumber(program.target_beneficiaries, locale)], [t('description'), program.description && <span className="whitespace-pre-line">{program.description}</span>],
           ]}
         />
+      </Card>
+      <Card>
+        <CardBar>{tw('title')}</CardBar>
+        {/* Counted from what this person may see: a field worker sees the work of their own locations. */}
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {(['beneficiaries', 'scheduled', 'availed', 'batches', 'camps', 'external'] as const).map((k) => {
+            const n = numbers.data.find((x) => x.key === k)?.n ?? 0;
+            const tile = (
+              <>
+                <span className="block text-2xl font-bold tabular-nums">{formatNumber(n, locale)}</span>
+                <span className="text-sm text-muted-foreground">{tw(k)}</span>
+                {k === 'beneficiaries' && program.target_beneficiaries ? <span className="block text-xs text-muted-foreground">{tw('ofTarget', { target: formatNumber(program.target_beneficiaries, locale) })}</span> : null}
+              </>
+            );
+            return (
+              <li key={k} className="rounded-lg border border-border p-3">
+                {k === 'beneficiaries' ? <Link href={`/program/beneficiaries?f_program=${id}`} className="block text-foreground no-underline hover:underline">{tile}</Link> : tile}
+              </li>
+            );
+          })}
+        </ul>
       </Card>
       {money && (
         <Card>

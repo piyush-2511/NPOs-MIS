@@ -54,9 +54,11 @@
   --neutral-fg: #2d3e50;
   --idea-bg: #f4eefb;
   --idea-fg: #4b2a7b;
-  /* Two series in one chart. */
+  /* Series in one chart, in this order (checked for colour blindness). */
   --series-1: #2a78d6;
   --series-2: #eb6834;
+  --series-3: #00b894;
+  --series-4: #f2a600;
 
   --radius: 0.5rem;
   color-scheme: light;
@@ -103,6 +105,8 @@
     --idea-fg: #d2c0f2;
   --series-1: #3987e5;
   --series-2: #d95926;
+  --series-3: #00a888;
+  --series-4: #d28e05;
     color-scheme: dark;
   }
 }
@@ -147,6 +151,8 @@
   --idea-fg: #d2c0f2;
   --series-1: #3987e5;
   --series-2: #d95926;
+  --series-3: #00a888;
+  --series-4: #d28e05;
   color-scheme: dark;
 }
 

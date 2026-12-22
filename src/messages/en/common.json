@@ -12,7 +12,7 @@
       "activities": "Activity",
       "batches": "Batch",
       "assessments": "Assessment",
-      "externalPrograms": "Schemes and partners",
+      "externalPrograms": "External programs",
       "indicators": "Indicators",
       "milestones": "Milestones",
       "reports": "Reports",
@@ -21,7 +21,12 @@
       "servicesSessions": "Sessions",
       "servicesProviders": "Providers",
       "assessmentTools": "Tools",
-      "followUps": "Follow-ups"
+      "followUps": "Follow-ups",
+      "camps": "Camp",
+      "goalSheets": "Goal sheets",
+      "placement": "Placement",
+      "recruiters": "Recruiters",
+      "opportunities": "Opportunities"
     },
     "media": {
       "title": "Field media",

@@ -1,59 +1,55 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { getTranslations } from 'next-intl/server';
-import { PlusIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { ImportWizard } from '@/components/patterns/ImportWizard/ImportWizard';
-import { getPermissions, requirePermission } from '@/lib/authz/can';
-import { hasPermission } from '@/lib/authz/permissions';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { PageHead } from '@/components/patterns/PageHead';
+import { SearchForm } from '@/components/patterns/SearchForm';
+import { BeneficiaryList } from '@/features/beneficiary-file/components/BeneficiaryList';
+import { BENEFICIARY_FILTERS, BENEFICIARY_SORTS, SEARCH_BY, beneficiaryChoices, listBeneficiaries } from '@/features/beneficiary-file/queries';
 import { requireUser } from '@/lib/auth/user';
+import { can, requirePermission } from '@/lib/authz/can';
 import { todayIST } from '@/lib/dates';
 import { parseListQuery } from '@/lib/views/filters';
-import { BENEFICIARY_SORTS, listBeneficiaries } from '@/features/beneficiaries/queries';
-import { serviceOptions } from '@/features/services/queries';
-import { BeneficiariesTable } from '@/features/beneficiaries/components/BeneficiariesTable';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: (await getTranslations('program'))('beneficiaries.title') };
+  return { title: (await getTranslations('work.ben'))('title') };
 }
 
-export default async function BeneficiariesPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+type SP = Record<string, string | string[] | undefined>;
+
+export default async function BeneficiariesPage({ searchParams }: { searchParams: Promise<SP> }) {
   await requireUser('/program/beneficiaries');
-  const active = await requirePermission('program.beneficiary.view');
-  const orgId = active.organization.id;
-  const q = parseListQuery(await searchParams, { filters: ['program', 'sex', 'status', 'consent', 'registered'], sorts: BENEFICIARY_SORTS });
-  const [{ rows, total }, options, perms, t] = await Promise.all([listBeneficiaries(orgId, q), serviceOptions(orgId), getPermissions(orgId), getTranslations('program')]);
-  const canCreate = hasPermission(perms, 'program.beneficiary.create');
-  const canImport = canCreate && hasPermission(perms, 'data.import');
+  const me = await requirePermission('program.beneficiary.view');
+  const sp = await searchParams;
+  const q = parseListQuery(sp, { filters: BENEFICIARY_FILTERS, sorts: BENEFICIARY_SORTS });
+  const locale = await getLocale();
+  const [{ form, statuses, branches, programs, field }, list, add, move, schedule, assess, report, t, tc] = await Promise.all([
+    beneficiaryChoices(me, locale), listBeneficiaries(me, q), can('program.beneficiary.add'), can('program.beneficiary.move'),
+    can('program.service.add'), can('program.assessment.add'), can('program.report.view'), getTranslations('work.ben'), getTranslations('admin'),
+  ]);
+  const options = (key: string) => (field(key)?.options ?? []).filter((o) => o.active).map((o) => ({ value: o.value, label: o.label }));
+  const query = new URLSearchParams(Object.entries(sp).flatMap(([k, v]) => (typeof v === 'string' ? [[k, v]] : []))).toString();
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-[13px] text-muted-foreground">{t('crumb')}</p>
-          <h1 className="text-2xl font-bold">{t('beneficiaries.title')}</h1>
-          <p className="text-muted-foreground">{t('beneficiaries.intro')}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {canImport && <ImportWizard entity="beneficiaries" title={t('beneficiaries.title')} />}
-          {canCreate && (
-            <Button asChild>
-              <Link href="/program/beneficiaries/new" className="no-underline">
-                <PlusIcon aria-hidden /> {t('beneficiaries.register')}
-              </Link>
-            </Button>
-          )}
-        </div>
-      </div>
-      <BeneficiariesTable
-        rows={rows}
-        total={total}
-        page={q.page}
-        size={q.size}
-        programs={options.programs}
-        options={options}
-        canExport={hasPermission(perms, 'data.export')}
-        canCreate={canCreate}
-        today={todayIST()}
+      <PageHead home={tc('home')} trail={[{ label: t('crumb') }]} title={t('title')} />
+      <SearchForm
+        fields={[
+          { param: 'f_by', label: t('searchBy'), type: 'select', options: SEARCH_BY.map((k) => ({ value: k, label: t(`by.${k}`) })) },
+          { param: 'q', label: t('searchValue'), type: 'text' },
+          { param: 'f_branch_id', label: t('branch'), type: 'select', options: branches.map((b) => ({ value: b.id, label: b.name })) },
+          { param: 'f_type_id', label: t('type'), type: 'select', options: form.types.filter((x) => x.active).map((x) => ({ value: x.id, label: x.name })), advanced: true },
+          { param: 'f_status_id', label: t('status'), type: 'select', options: statuses.map((s) => ({ value: s.id, label: s.label })), advanced: true },
+          { param: 'f_gender', label: t('gender'), type: 'select', options: options('gender'), advanced: true },
+          { param: 'f_purpose', label: t('purpose'), type: 'select', options: options('purpose_of_visit'), advanced: true },
+          { param: 'f_population', label: t('population'), type: 'select', options: options('population'), advanced: true },
+          { param: 'f_program', label: t('program'), type: 'select', options: programs.map((p) => ({ value: p.id, label: p.name })), advanced: true },
+          { param: 'f_registered_from', label: t('registeredFrom'), type: 'date', advanced: true },
+          { param: 'f_registered_to', label: t('registeredTo'), type: 'date', advanced: true },
+          { param: 'f_mine', label: t('mine'), type: 'select', options: [{ value: '1', label: t('onlyMine') }], advanced: true },
+          { param: 'f_trash', label: t('trash'), type: 'select', options: [{ value: '1', label: t('inTrash') }], advanced: true },
+        ]}
+      />
+      <BeneficiaryList
+        {...list} page={q.page} pageSize={q.size} sort={q.sort} choices={{ form, statuses, branches, programs }} today={todayIST()} query={query}
+        can={{ add, move, schedule, assess, export: report }}
       />
     </>
   );

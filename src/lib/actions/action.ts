@@ -74,3 +74,6 @@ export function checkUnique(res: { error: PgError | null }, field: string, messa
 
 /** The database makes the internal `key` of a new row from its name, but the generated types ask for it. */
 export const keyIsMade = <T extends object>(row: T) => row as T & { key: string };
+
+/** The database gives the number of a new record (such as a file number), but the generated types ask for it. */
+export const numberIsMade = <T extends object>(row: T) => row as T & { file_no: string };

@@ -37,7 +37,7 @@ describe('organisation set-up', () => {
 
 describe('isClosedPage', () => {
   it('closes old module pages and leaves the rest open', () => {
-    expect(['/program/beneficiaries', '/admin/billing', '/media/gallery/x'].map(isClosedPage)).toEqual([true, true, true]);
+    expect(['/program/indicators', '/admin/billing', '/media/gallery/x'].map(isClosedPage)).toEqual([true, true, true]);
     expect(['/', '/home', '/admin/users', '/no-access', '/account', '/setup-org', '/programme'].map(isClosedPage)).toEqual([false, false, false, false, false, false, false]);
   });
 });

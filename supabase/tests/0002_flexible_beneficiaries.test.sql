@@ -85,7 +85,8 @@ select throws_ok(format(current_setting('t.try'), '{"made_up":"x"}'), '22023', '
 select throws_ok(format(current_setting('t.try'), '{"gender":null}'), '22023', 'Gender is needed', 'emptying a required field');
 select throws_ok(format(current_setting('t.try'), '{"approximate":1,"date_of_birth_is_approximate":"yes"}'), '22023', null, 'text where yes or no is expected');
 select throws_ok($$ update public.beneficiaries set name = ' ' where id = current_setting('t.p1')::uuid $$, '23514', null, 'an empty name');
-select throws_ok($$ update public.beneficiaries set status_id = (select id from public.lookup_values where label = 'Goat rearing') where id = current_setting('t.p1')::uuid $$, '22023', null, 'a status from another list');
+-- Since migration 0018 a status changes only through set_beneficiary_status, which keeps the history.
+select throws_ok($$ select public.set_beneficiary_status(current_setting('t.p1')::uuid, (select id from public.lookup_values where label = 'Goat rearing')) $$, 'P0001', null, 'a status from another list');
 
 -- ---------- changing the set-up never damages old records ----------
 update public.lookup_values set label = 'Girl or woman' where key = 'female';

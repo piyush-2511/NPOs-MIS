@@ -1,38 +1,37 @@
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
-import { getPermissions, requirePermission } from '@/lib/authz/can';
-import { hasPermission } from '@/lib/authz/permissions';
+import Link from 'next/link';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { PageHead } from '@/components/patterns/PageHead';
+import { SearchForm } from '@/components/patterns/SearchForm';
+import { Button } from '@/components/ui/button';
+import { ScheduleList } from '@/features/service-work/components/WorkLists';
+import { listSchedules, serviceChoices } from '@/features/service-work/queries';
+import { WORK_FILTERS, workSearch } from '@/features/service-work/search';
 import { requireUser } from '@/lib/auth/user';
-import { todayIST } from '@/lib/dates';
+import { can, requirePermission } from '@/lib/authz/can';
 import { parseListQuery } from '@/lib/views/filters';
-import { SCHEDULE_SORTS, listSchedules, scheduleCounts, serviceOptions } from '@/features/services/queries';
-import { ServicesTabs } from '@/features/services/components/ServicesTabs';
-import { ScheduledServices } from '@/features/services/components/ScheduledServices';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: (await getTranslations('program'))('services.tabs.scheduled') };
+  return { title: (await getTranslations('work.svc'))('scheduledTitle') };
 }
 
-export default async function ScheduledPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+export default async function ScheduledPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireUser('/program/services/scheduled');
-  const active = await requirePermission('program.view');
-  const orgId = active.organization.id;
-  const q = parseListQuery(await searchParams, { filters: ['program', 'service', 'date'], sorts: SCHEDULE_SORTS });
-  const [{ rows, total }, counts, options, perms, t] = await Promise.all([
-    listSchedules(orgId, q, 'scheduled'),
-    scheduleCounts(orgId),
-    serviceOptions(orgId),
-    getPermissions(orgId),
-    getTranslations('program'),
+  const me = await requirePermission('program.service.view');
+  const q = parseListQuery(await searchParams, { filters: WORK_FILTERS, sorts: ['scheduled_on'] });
+  const cancelled = q.filters.cancelled?.[0] === '1';
+  const [choices, list, canAdd, t, tc] = await Promise.all([
+    serviceChoices(me, await getLocale()), listSchedules(me, q), can('program.service.add'), getTranslations('work.svc'), getTranslations('admin'),
   ]);
   return (
     <>
-      <div>
-        <p className="text-[13px] text-muted-foreground">{t('crumb')}</p>
-        <h1 className="text-2xl font-bold">{t('services.tabs.scheduled')}</h1>
-      </div>
-      <ServicesTabs counts={counts} />
-      <ScheduledServices rows={rows} total={total} page={q.page} size={q.size} view="scheduled" options={options} canExport={hasPermission(perms, 'data.export')} today={todayIST()} />
+      <PageHead home={tc('home')} trail={[{ label: t('crumb') }, { label: t('title') }]} title={cancelled ? t('cancelledTitle') : t('scheduledTitle')}>
+        <Button asChild variant="quiet">
+          <Link href={cancelled ? '/program/services/scheduled' : '/program/services/scheduled?f_cancelled=1'} className="no-underline">{cancelled ? t('viewScheduled') : t('viewCancelled')}</Link>
+        </Button>
+      </PageHead>
+      <SearchForm fields={workSearch(t, choices)} />
+      <ScheduleList {...list} page={q.page} pageSize={q.size} sort={q.sort} names={choices} cancelled={cancelled} canAdd={canAdd} />
     </>
   );
 }

@@ -12,7 +12,7 @@
       "activities": "गतिविधि",
       "batches": "बैच",
       "assessments": "मूल्यांकन",
-      "externalPrograms": "योजनाएँ और साझेदार",
+      "externalPrograms": "बाहरी कार्यक्रम",
       "indicators": "संकेतक",
       "milestones": "उपलब्धियाँ",
       "reports": "रिपोर्ट",
@@ -21,7 +21,12 @@
       "servicesSessions": "सत्र",
       "servicesProviders": "प्रदाता",
       "assessmentTools": "उपकरण",
-      "followUps": "फ़ॉलो-अप"
+      "followUps": "फ़ॉलो-अप",
+      "camps": "शिविर",
+      "goalSheets": "लक्ष्य पत्र",
+      "placement": "प्लेसमेंट",
+      "recruiters": "नियोक्ता",
+      "opportunities": "अवसर"
     },
     "media": {
       "title": "फ़ील्ड मीडिया",
