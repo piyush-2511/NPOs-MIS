@@ -39,6 +39,10 @@ Copy the values from your `.env` file, except where a value is given here. Never
 
 Tick "Contains secret values" only for the ones marked (secret). The `NEXT_PUBLIC_` ones are meant to be seen by the browser, and marking them secret can stop the build.
 
+If you import the whole `.env` file, change `NEXT_PUBLIC_APP_URL` and `NEXT_PUBLIC_ROOT_DOMAIN` afterwards: in `.env` they point to `localhost`. Add the Turnstile and Upstash keys too, because `.env` does not have them.
+
+If the build stops with "Secrets scanning found secrets", look at the names it lists. Ordinary settings are listed in `SECRETS_SCAN_OMIT_KEYS` in `netlify.toml`. If a real key is named, do not add it there: change that key and take it out of the code.
+
 Google keys are not needed. The Google button stays hidden until phase 1A is built.
 
 ## 4. Domain
