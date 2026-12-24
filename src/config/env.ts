@@ -51,16 +51,18 @@ const serverSchema = z.object({
   R2_BUCKET: requiredInProd('R2_BUCKET'),
   GOOGLE_DRIVE_CLIENT_ID: z.string().optional(),
   GOOGLE_DRIVE_CLIENT_SECRET: z.string().optional(),
-  INNGEST_EVENT_KEY: requiredInProd('INNGEST_EVENT_KEY'),
-  INNGEST_SIGNING_KEY: requiredInProd('INNGEST_SIGNING_KEY'),
+  // Background jobs are closed in src/proxy.ts. Require both keys again when they open.
+  INNGEST_EVENT_KEY: z.string().optional(),
+  INNGEST_SIGNING_KEY: z.string().optional(),
   AI_API_KEY: z.string().optional(),
   AI_MODEL: z.string().default('gemini-2.5-flash'),
   AI_MONTHLY_UNITS: z.coerce.number().int().positive().default(5000),
   // Phase 5: who NGOs pay (printed on invoices). GST 0 until ImpactOS is GST-registered.
-  PLATFORM_LEGAL_NAME: requiredInProd('PLATFORM_LEGAL_NAME'),
-  PLATFORM_ADDRESS: requiredInProd('PLATFORM_ADDRESS'),
+  // Used only by the platform console (phase 11). Require the name, address and UPI id again when it opens.
+  PLATFORM_LEGAL_NAME: z.string().optional(),
+  PLATFORM_ADDRESS: z.string().optional(),
   PLATFORM_GSTIN: z.string().optional(),
-  PLATFORM_UPI_ID: requiredInProd('PLATFORM_UPI_ID'),
+  PLATFORM_UPI_ID: z.string().optional(),
   PLATFORM_BANK_NAME: z.string().optional(),
   PLATFORM_BANK_ACCOUNT: z.string().optional(),
   PLATFORM_BANK_IFSC: z.string().optional(),

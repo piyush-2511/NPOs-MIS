@@ -1,0 +1,8 @@
+# Netlify hosting. Keys are entered in Netlify (Project configuration > Environment variables), never here.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"
