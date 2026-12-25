@@ -9,6 +9,7 @@ test-results/
 .env.local
 .env.*.local
 .vercel
+.amplify/
 *.tsbuildinfo
 next-env.d.ts
 supabase/.branches

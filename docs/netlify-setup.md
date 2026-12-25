@@ -48,8 +48,8 @@ Google keys are not needed. The Google button stays hidden until phase 1A is bui
 ## 4. Domain
 
 1. Netlify > Domain management > Add a domain > `app.theimpactos.in`.
-2. Cloudflare > `theimpactos.in` > DNS > Add record: type `CNAME`, name `app`, target the `....netlify.app` address, proxy status **DNS only** (grey cloud).
-3. Leave every other record and the nameservers as they are. Email depends on them.
+2. GoDaddy > `theimpactos.in` > DNS > Add record: type `CNAME`, name `app`, value the `....netlify.app` address.
+3. Leave every other record and the nameservers as they are. The sales website on Vercel depends on them.
 
 The `....netlify.app` address shows only the sales page. Sign-in works at `app.theimpactos.in`.
 

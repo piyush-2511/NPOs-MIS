@@ -1,0 +1,10 @@
+{
+  // AWS Amplify hosting. Keys are entered in the Amplify console (Environment variables), never here.
+  // Hosting only: do not add a "backend" section. The database and sign-in stay on Supabase.
+  "name": "impactos",
+  "deploy": {
+    "install": "npm ci",
+    "build": "npx @aws-amplifygen3/adapter-nextjs@1.1.1",
+    "output_directory": ".amplify"
+  }
+}

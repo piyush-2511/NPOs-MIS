@@ -22,13 +22,17 @@ const CONSOLE_MAX_MS = 8 * 60 * 60 * 1000;
 const under = (path: string, list: string[]) => list.some((p) => path === p || path.startsWith(`${p}/`));
 
 /**
- * The address in the browser. After a form redirects, Next.js fetches the next page from itself at localhost and puts the
- * real address in `x-forwarded-host`; without this, that page would come from the marketing site.
+ * The address in the browser. Two cases put it in `x-forwarded-host` instead of `host`:
+ *  - after a form redirects, Next.js fetches the next page from itself at localhost;
+ *  - AWS Amplify calls this file at its own internal address.
+ * A `host` that is already one of ours is always trusted first.
  */
-function visitedHost(request: NextRequest) {
-  const host = request.headers.get('host');
-  const isSelf = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host ?? '');
-  return (isSelf && request.headers.get('x-forwarded-host')) || host;
+function visitedHost(request: NextRequest, rootDomain: string) {
+  const host = request.headers.get('host')?.toLowerCase() ?? '';
+  const root = rootDomain.toLowerCase();
+  const isSelf = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host);
+  const isOurs = !isSelf && (host === root || host.endsWith(`.${root}`));
+  return (!isOurs && request.headers.get('x-forwarded-host')?.split(',')[0]?.trim()) || host;
 }
 
 function hostUrl(request: NextRequest, sub: 'app' | 'console' | null, rootDomain: string, path: string) {
@@ -47,7 +51,7 @@ function withHeaders(request: NextRequest, parsed: ParsedHost) {
 
 export async function proxy(request: NextRequest) {
   const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'localhost:3000';
-  const parsed = parseHost(visitedHost(request), rootDomain);
+  const parsed = parseHost(visitedHost(request, rootDomain), rootDomain);
   const path = request.nextUrl.pathname;
   const search = request.nextUrl.search;
 
